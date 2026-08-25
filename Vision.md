@@ -1,6 +1,6 @@
 # 비전
 
-위치 기반 퍼스널 음악 아카이브 서비스(Location-based Personal Music Archive), **한걸음(音)**입니다.
+위치 기반 퍼스널 음악 아카이브 서비스(Location-based Personal Music Archive), **한걸음(音)** 입니다.
 
 "걷다 보면 무슨 노래를 들었는지도 잊어버리는 게 아쉽다"는 마음으로 만들었습니다.
 
