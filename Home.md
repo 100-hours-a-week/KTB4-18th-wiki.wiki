@@ -49,6 +49,7 @@
 | Frontend | Ex) React, TypeScript |
 | Backend | Ex) Spring Boot |
 | DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
+| AI | Python 3.12, RAG, LangGraph (Agentic Workflow), Fine-tuning (LoRA, PEFT), vLLM, Open-Weight LLMs |
 
 <br>
 
