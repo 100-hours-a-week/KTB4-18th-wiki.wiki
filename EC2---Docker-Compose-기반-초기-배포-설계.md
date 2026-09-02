@@ -487,9 +487,5 @@ GET /assets/*
 
 <p>따라서 V1 초기 운영 인스턴스로 <strong>t3.large(2 vCPU / 8GiB)</strong>를 선정하고, 실제 운영 및 부하 테스트 결과에 따라 인스턴스 크기를 다시 조정한다.</p>
 
-<ul>
-<li>자원이 과도하게 남으면 → <strong>t3.medium으로 Scale-down</strong></li>
-<li>자원이 부족하면 → <strong>t3.xlarge Scale-up 또는 Backend, AI, DB 서버 분리 검토</strong></li>
-</ul>
 
 <p><strong>초기 운영 여유 확보 → 실제 자원 사용량 측정 → 측정 결과에 따라 Scale-down / Scale-up</strong></p>
