@@ -419,8 +419,7 @@ GET /assets/*
 
 <p>현재 예상 트래픽만 고려하면 <code>t3.medium(2 vCPU / 4GiB)</code>으로도 서비스를 시작할 수 있다.</p>
 
-<p>하지만 V1에서는 Backend, AI Server, MySQL을 하나의 EC2에서 운영하며, 각 서비스의 실제 메모리 사용량이 아직 측정되지 않았다. 특히 AI Server는 모델과 실행 방식에 따라 메모리 사용량의 차이가 클 수 있다.</p>
-
+<p>하지만 V1에서는 Backend, AI Server, MySQL을 하나의 EC2에서 운영하며, 각 서비스의 실제 메모리 사용량이 아직 측정되지 않았다.</p>
 <p>또한 배포 과정에서 신·구 Backend Container가 일시적으로 함께 실행되면 평상시보다 메모리 사용량이 증가한다. 따라서 4GiB 메모리로 시작하면 트래픽과 관계없이 메모리 부족이 발생할 가능성이 있다고 판단하였다.</p>
 
 <p><code>t3.xlarge(4 vCPU / 16GiB)</code>는 초기 예상 부하에 비해 비용과 자원이 과도하다. 반면 <code>t3.large(2 vCPU / 8GiB)</code>는 월 Compute 비용이 약 $75.92로 전체 운영 예산 안에서 초기 메모리 여유를 확보할 수 있다.</p>
@@ -438,7 +437,6 @@ GET /assets/*
 <li>오류율과 OOM 발생 여부</li>
 </ul>
 
-<p>특히 AI Server는 모델과 실행 방식에 따라 필요한 자원이 달라질 수 있으므로, AI팀과 실제 실행 구조를 확정한 뒤 측정 결과에 반영한다.</p>
 
 <p>측정 결과 CPU와 메모리가 충분히 남는다면 <strong>t3.medium으로 Scale-down</strong>하여 월 고정비를 줄인다.</p>
 
@@ -454,9 +452,7 @@ GET /assets/*
 
 머문음 V1은 기능 추가와 수정이 자주 발생할 수 있어 배포 빈도가 높을 것으로 예상한다.
 
-기존 Backend Container를 먼저 종료하고 신규 버전을 실행하면 배포 과정에서 서비스 중단이 발생한다.
-
-따라서 V1에서는 **기존 Container를 유지한 상태에서 신규 Container를 먼저 실행하고 검증한 뒤 Nginx의 요청 대상을 전환하는 방식**을 배포 전략으로 선정한다.
+기존 Backend Container를 먼저 종료하면 신규 버전이 실행될 때까지 서비스 중단이 발생하므로, **기존 Container를 유지한 상태에서 신규 Container를 먼저 실행하고 검증한 뒤 Nginx의 요청 대상을 전환하는 방식**을 사용한다.
 
 다만 모든 서비스가 하나의 EC2에서 실행되므로 **EC2 자체 장애에 대한 무중단은 V1 범위에서 보장하지 않는다.**
 
@@ -465,44 +461,30 @@ GET /assets/*
 ```text
 기존 Backend Container 운영
         ↓
-신규 Docker Image Pull
-        ↓
 신규 Backend Container 실행
         ↓
-Readiness Check 및 Smoke Test
+Readiness Check
         ↓
-Nginx Upstream 전환
+Nginx 요청 대상을 신규 Container로 변경
         ↓
-안정화 관찰 및 기존 요청 처리 유예
+새 요청 → 신규 Container
+기존 요청 → 기존 Container에서 마무리
         ↓
-정상 상태 확인
+신규 버전 안정성 확인
         ↓
-기존 Backend Container 종료
+기존 Container 종료
 ```
 
-신규 Container가 검증을 통과하지 못하면 기존 Container를 유지한다.
+Readiness Check에서는 **Backend 정상 기동, 필수 설정 적용, MySQL 연결 가능 여부**를 확인한다.
 
-트래픽 전환 후에도 기존 Container를 일정 시간 유지하며, 신규 버전에서 문제가 발견되면 Nginx Upstream을 기존 Container로 되돌린다.
+검증에 실패하면 기존 Container를 유지하고, 전환 후 문제가 발생하면 Nginx의 요청 대상을 기존 Container로 되돌린다.
 
-지역 채팅은 WebSocket을 사용하므로 기존 Container 종료 시 연결이 끊길 수 있다. 이를 위해 클라이언트에 WebSocket 자동 재연결 로직을 적용한다.
+지역 채팅의 WebSocket 연결은 기존 Container 종료 시 끊길 수 있으므로 클라이언트의 자동 재연결을 적용한다.
 
-#### 9.2 배포 검증 및 롤백
+#### 9.2 단일 EC2의 자원 한계
 
-신규 Container로 트래픽을 전환하기 전에 다음 항목을 확인한다.
+신·구 Backend Container를 함께 실행하면 배포 중 CPU와 메모리 사용량이 증가한다.
 
-- **Health Check**: 애플리케이션 프로세스 정상 실행 여부
-- **Readiness Check**: 필수 설정과 MySQL 연결 상태
-- **Smoke Test**: 인증, 음악 기록 등 핵심 API 동작 여부
-- AI Server 및 외부 음악 API 연결 상태
+실제 환경에서 동시 실행 가능한지 확인하고, 자원이 부족하면 기존 Container를 종료한 뒤 신규 Container를 실행하는 **짧은 중단 배포 방식**을 사용한다.
 
-검증에 실패하면 기존 Container를 유지하고, 전환 후 문제가 발견되면 기존 Container로 요청을 되돌려 롤백한다.
-
-#### 9.3 단일 EC2의 자원 한계
-
-신·구 Container를 함께 실행하면 배포 중 CPU와 메모리 사용량이 증가한다.
-
-따라서 실제 환경에서 동시 실행이 가능한지 확인하고, 자원이 부족하면 신·구 Container 전환을 강제하지 않는다.
-
-이 경우 기존 Container를 종료한 뒤 신규 Container를 실행하는 **짧은 중단 배포 방식**으로 전환한다.
-
-**V1 배포 원칙: 단일 EC2의 자원 범위 안에서 신규 버전을 먼저 검증하고 전환하되, 자원이 부족한 경우에는 짧은 중단을 허용하여 안정적인 배포와 복구를 우선한다.**
+**V1 배포 원칙: 신규 버전을 먼저 검증하고 전환하되, EC2 자원이 부족한 경우에는 짧은 중단을 허용하여 안정적인 배포와 복구를 우선한다.**
