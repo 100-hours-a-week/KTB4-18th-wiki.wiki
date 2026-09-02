@@ -447,6 +447,7 @@ GET /assets/*
 <p>전체 자원이 부족하다면 <strong>t3.xlarge로 Scale-up</strong>하고, 특정 구성요소에 부하가 집중된다면 Backend, AI Server 또는 MySQL을 별도 인스턴스로 분리하는 방안과 비용을 비교한다.</p>
 
 <p><strong>t3.large로 초기 운영 → 실제 자원 사용량 측정 → 병목과 비용에 따라 Scale-down, Scale-up 또는 서버 분리</strong></p>
+
 ---
 
 ### 9. 배포 중단 최소화 전략
