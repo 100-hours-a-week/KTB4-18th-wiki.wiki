@@ -228,8 +228,8 @@ AI·외부 API 일 요청 수
 
 --- 
 
-<h3><strong>3. 아키텍쳐</strong></h3>
-<h3><strong>3.1 실행 자원 배치</strong></h3>
+<h3><strong>4. 아키텍쳐</strong></h3>
+<h3><strong>4.1 실행 자원 배치</strong></h3>
 <p>머문음 V1은 Nginx, Frontend 정적 빌드 파일, Spring Backend, AI Server, MySQL을 <strong>하나의 EC2에서 실행</strong>한다.</p>
 <p>평균 요청량은 약 0.22 RPS이고, 피크 상한도 1분간 60 RPS 수준이다. 현재 예상 부하만으로 Frontend, Backend, AI Server, DB를 각각 별도 인스턴스로 분리하면 사용자 부하가 확인되기 전에 월 고정비와 운영 대상이 먼저 증가한다.</p>
 <p>따라서 V1에서는 실행 자원을 한 대로 통합하여 구축 속도와 비용 효율을 우선한다.</p>
@@ -237,7 +237,7 @@ AI·외부 API 일 요청 수
 
 
 
-<h3><strong>3.2 구성요소별 역할</strong></h3>
+<h3><strong>4.2 구성요소별 역할</strong></h3>
 
 구성요소 | 역할 | 배치
 -- | -- | --
@@ -245,12 +245,12 @@ Nginx | HTTPS 진입점, 정적 파일 제공, /api Reverse Proxy | EC2
 Frontend | 정적 빌드 파일 | EC2 파일스시템
 Spring Backend | 인증, 음악 기록, 지도 조회, 외부 API 및 AI 호출 | Docker Container
 AI Server | 상황·감정 기반 음악 추천 처리 | Docker Container
-MySQL | 사용자, 위치, 음악 기록, 추천 결과 저장 | EC2
+MySQL | 사용자, 위치, 음악 기록, 추천 결과 저장 | Docker Container
 MySQL 전용 EBS | MySQL 데이터 파일 영구 저장 | EC2에 연결
 외부 음악 API | 음악 검색 및 음악 메타데이터 제공 | 외부 서비스
 
 
-<h3><strong>3.3 단일 EC2를 선택한 이유</strong></h3>
+<h3><strong>4.3 단일 EC2를 선택한 이유</strong></h3>
 <p><strong>현재 부하에서 서버 분리의 이점이 작다</strong></p>
 <p>머문음의 검증 상한은 평균 0.22 RPS, 알림 직후 1분간 60 RPS다. 이 정도 요청량에서는 Frontend, Backend, AI Server, MySQL을 각각 별도 서버로 분리해도 사용자에게 체감될 정도의 성능 차이가 발생한다고 보기 어렵다.</p>
 <p>반면 서버를 분리하면 다음 비용이 추가된다.</p>
@@ -262,7 +262,7 @@ MySQL 전용 EBS | MySQL 데이터 파일 영구 저장 | EC2에 연결
 <li>장애 발생 시 확인해야 할 범위 증가</li>
 </ul>
 <p>따라서 V1에서는 서버 분리로 얻는 확장성보다 <strong>한 대를 빠르게 구축하고 운영하는 편익이 더 크다</strong>고 판단했다.</p>
-<h3><strong>3.4 외부 진입점과 통신 경로</strong></h3>
+<h3><strong>4.4 외부 진입점과 통신 경로</strong></h3>
 <p><strong>Nginx를 단일 진입점으로 사용</strong></p>
 <p>외부 사용자는 Nginx에만 접근한다. Nginx는 요청 경로에 따라 Frontend 정적 파일을 제공하거나 Spring Backend로 요청을 전달한다.</p>
 <pre><code>GET /
@@ -295,8 +295,8 @@ GET /assets/*
 <li>운영 접속은 Session Manager를 우선한다.</li>
 <li>SSH가 필요하면 관리자 공인 IP **<code>/32</code>**만 일시적으로 허용한다.</li>
 </ul>
-<h3><strong>4. Docker 구성</strong></h3>
-<h3><strong>4.1 Docker 를 사용하는 이유</strong></h3>
+<h3><strong>5. Docker 구성</strong></h3>
+<h3><strong>5.1 Docker 를 사용하는 이유</strong></h3>
 <p>머문음에서 Docker를 사용하는 목적은 단순히 모든 프로그램을 컨테이너로 실행하는 것이 아니다. 변경이 잦은 Spring Backend와 AI Server의 실행 환경을 이미지로 고정하고, 배포 실패 시 이전 버전으로 빠르게 되돌리기 위함이다.</p>
 <p>Spring Backend와 AI Server(Python 사용)는 사용하는 언어와 의존성이 다르다.</p>
 <ul>
@@ -306,15 +306,16 @@ GET /assets/*
 <li>Nginx: 외부 요청을 받는 고정 진입점</li>
 </ul>
 <p>이를 호스트에 직접 설치하면 Java와 Python 의존성 변경이 서버 환경에 누적된다. 컨테이너로 실행하면 각 애플리케이션의 실행 환경을 분리하고 같은 Docker Image를 개발, CI, 운영에서 활용할 수 있다.</p>
-<h4><strong>4.2 실행 구조</strong></h4>
+<h4><strong>5.2 실행 구조</strong></h4>
 <pre><code>EC2
 ├─ Nginx
 ├─ Frontend 정적 빌드 파일
 ├─ Docker Compose
 │   ├─ Spring Backend Container
 │   └─ AI Server Container
-└─ MySQL
-    └─ MySQL Data EBS
+│   └─ MySQL Container
+
+└─ 
 </code></pre>
 <p>실행 구조는 다음 원칙을 따른다.</p>
 <ul>
