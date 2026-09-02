@@ -387,14 +387,22 @@ GET /assets/*
 
 --- 
 
+
 <h3><strong>8. EC2 인스턴스 선정</strong></h3>
 
 <p>머문음 V1은 Nginx, Frontend 정적 빌드 파일, Spring Backend, AI Server, MySQL을 하나의 EC2에서 운영한다.</p>
 
-<p>인스턴스는 예상 트래픽뿐만 아니라 여러 서비스를 동시에 실행할 때 필요한 메모리와 배포 과정에서 신,구 Container가 함께 실행되는 상황을 고려하여 선정한다.</p>
+<p>인스턴스 선정 시 예상 트래픽뿐만 아니라 여러 서비스를 동시에 실행할 때 필요한 메모리, 배포 시 신,구 Container의 동시 실행, 월 운영 예산을 함께 고려하였다.</p>
 
-<p>또한 월 운영 예산 30만 원에는 EC2뿐만 아니라 EBS, 네트워크, 백업, AI 및 외부 API 비용도 포함되므로, 필요 이상으로 큰 인스턴스를 사용하지 않되 초기 운영에 필요한 자원 여유를 확보하는 것을 기준으로 한다.</p>
+<ul>
+<li>전체 평균 약 <strong>0.22 RPS</strong></li>
+<li>피크 상한 <strong>1분 구간 평균 60 RPS</strong></li>
+<li>Backend, AI Server, MySQL 동시 실행</li>
+<li>배포 시 신,구 Backend Container 일시적 동시 실행</li>
+<li>월 운영 예산 최대 <strong>30만 원</strong></li>
+</ul>
 
+<p>따라서 가장 저렴한 인스턴스를 선택하기보다 초기 운영에 필요한 메모리 여유를 확보하는 것을 우선하였다.</p>
 
 <h3><strong>8.1 인스턴스 후보</strong></h3>
 
@@ -403,34 +411,33 @@ GET /assets/*
 | t3.medium | 2 | 4GiB | 약 $0.052 | 약 $37.96 |
 | **t3.large** | **2** | **8GiB** | **약 $0.104** | **약 $75.92** |
 | t3.xlarge | 4 | 16GiB | 약 $0.208 | 약 $151.84 |
+
 <p>※ 월 비용은 EC2를 24시간 상시 운영한다고 가정하고 <code>365일 × 24시간 ÷ 12개월 = 월평균 730시간</code>을 기준으로 계산하였다.</p>
 
 <h3><strong>8.2 t3.large 선정 이유</strong></h3>
 
-<p>머문음의 V1 설계 기준은 전체 평균 약 0.22 RPS, 알림 발송 상황을 가정한 1분 구간 평균 피크 60 RPS다.</p>
+<p>현재 예상 트래픽만 보면 높은 CPU 사양이 필요한 수준은 아니지만, 하나의 EC2에서 Backend, AI Server, MySQL을 함께 운영해야 한다.</p>
 
-<p>현재 예상 트래픽만 보면 높은 CPU 사양이 필요한 수준은 아니지만, 하나의 EC2에서 Ubuntu, Docker, Nginx, Spring Backend, AI Server, MySQL을 모두 함께 운영해야 한다.</p>
+<p><code>t3.medium(2 vCPU / 4GiB)</code>은 비용이 저렴하지만 각 서비스의 실제 메모리 사용량이 아직 확정되지 않았으며, 배포 시 신,구 Backend Container를 동시에 실행하면 평상시보다 메모리 사용량이 증가한다.</p>
 
-<p>t3.medium(2 vCPU / 4GiB)은 비용이 저렴하지만 Spring Backend, AI Server, MySQL의 실제 메모리 사용량이 아직 확정되지 않았다. 또한 CD 과정에서 신,구 Backend Container를 동시에 실행하는 경우 단일 Container 운영 시보다 메모리 사용량이 증가하므로, 배포 시점의 자원 여유도 함께 고려해야 한다</p>
-
-<p>반면 t3.large(2 vCPU / 8GiB)는 월 Compute 비용이 약 $75.92로, 월 운영 예산 30만 원 전체를 EC2에 사용하는 수준은 아니면서 초기 운영에 필요한 메모리 여유를 확보할 수 있다.</p>
+<p>반면 <code>t3.large(2 vCPU / 8GiB)</code>는 월 Compute 비용이 약 $75.92로 전체 운영 예산 안에서 초기 메모리 여유를 확보할 수 있다.</p>
 
 <p>따라서 V1 초기 운영 인스턴스로 <strong>t3.large(2 vCPU / 8GiB)</strong>를 선정한다.</p>
 
-### **8.3 자원 검증 및 확장 기준**
+<h3><strong>8.3 자원 검증 및 확장 기준</strong></h3>
 
-t3.large를 최종 사양으로 고정하지 않고 실제 서비스 운영과 테스트를 통해 적정성을 검증한다.
+<p>t3.large를 최종 사양으로 고정하지 않고 실제 서비스 운영과 테스트를 통해 적정성을 확인한다.</p>
 
-- EC2 및 Container별 CPU, 메모리 사용량
-- Spring JVM Heap 및 GC 상태
-- AI Server와 MySQL의 메모리 사용량
-- Swap 및 OOM 발생 여부
-- 신,구 Container 동시 실행 시 자원 여유
+<ul>
+<li>EC2 및 Container별 CPU, 메모리 사용량</li>
+<li>Backend, AI Server, MySQL의 자원 사용량</li>
+<li>신,구 Container 동시 실행 시 자원 여유</li>
+</ul>
 
-특히 AI Server는 사용하는 모델과 구성에 따라 자원 요구량이 달라질 수 있으므로 AI팀과 실제 실행 방식을 확인한 뒤 측정 결과를 반영한다.
+<p>특히 AI Server는 사용하는 모델과 구성에 따라 필요한 자원이 달라질 수 있으므로 AI팀과 실제 실행 방식을 확인한 뒤 측정 결과에 반영한다.</p>
 
-측정 결과 자원이 충분히 남는다면 **t3.medium으로 Scale-down**하여 월 고정비를 줄인다.
+<p>측정 결과 자원이 충분히 남는다면 <strong>t3.medium으로 Scale-down</strong>하여 월 고정비를 줄인다.</p>
 
-반대로 자원이 지속적으로 부족하거나 안정적인 운영이 어렵다면 **t3.xlarge로 Scale-up**할지, Backend, AI, DB를 별도 서버로 분리할지 실제 병목과 비용을 기준으로 다시 비교한다.
+<p>반대로 자원이 부족하거나 안정적인 운영이 어렵다면 <strong>t3.xlarge로 Scale-up</strong>할지, Backend, AI, DB를 별도 서버로 분리할지 실제 병목과 비용을 기준으로 다시 비교한다.</p>
 
-**t3.large로 초기 운영 → 실제 자원 사용량 측정 → 필요에 따라 Scale-down, Scale-up 또는 서버 분리**
+<p><strong>t3.large로 초기 운영 → 실제 자원 사용량 측정 → 필요에 따라 Scale-down, Scale-up 또는 서버 분리</strong></p>
