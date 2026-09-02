@@ -411,7 +411,7 @@ GET /assets/*
 
 <p>※ 월 비용은 EC2를 24시간 상시 운영한다고 가정하고 <code>365일 × 24시간 ÷ 12개월 = 월평균 730시간</code>을 기준으로 계산하였다.</p>
 
----
+
 
 <h3><strong>8.2 예상 트래픽과 자원 기준</strong></h3>
 
@@ -426,7 +426,7 @@ GET /assets/*
 
 <p>하지만 머문음은 하나의 EC2에서 Spring Backend, AI Server, MySQL을 동시에 실행하므로 요청 처리량뿐만 아니라 <strong>여러 프로세스가 동시에 사용하는 메모리와 배포 과정에서 일시적으로 증가하는 메모리 사용량</strong>을 주요 기준으로 고려하였다.</p>
 
----
+
 
 <h3><strong>8.3 t3.large 선정 이유</strong></h3>
 
@@ -442,7 +442,7 @@ GET /assets/*
 
 <p>다만 8GiB가 실제 서비스에 반드시 필요한 메모리라고 확정한 것은 아니며, 실제 운영 및 부하 테스트를 통해 적정성을 다시 검증한다.</p>
 
----
+
 
 <h3><strong>8.4 자원 사용량 검증</strong></h3>
 
@@ -458,7 +458,7 @@ GET /assets/*
 
 <p>특히 AI Server는 사용하는 모델과 구성에 따라 필요한 자원이 달라질 수 있으므로 외부 LLM API 사용 여부, Embedding Model 실행 여부, Vector Index의 메모리 적재 여부 등을 AI팀과 확인하고 실제 사용량을 기준으로 판단한다.</p>
 
----
+
 
 <h3><strong>8.5 Container별 자원 제한</strong></h3>
 
@@ -474,7 +474,7 @@ GET /assets/*
 | MySQL | Buffer Pool, Connection, 전체 메모리 사용량 |
 | 여유 자원 | 피크 부하, 신,구 Container 동시 실행을 위한 공간 |
 
----
+
 
 <h3><strong>8.6 Scale-down / Scale-up 기준</strong></h3>
 
@@ -492,7 +492,7 @@ GET /assets/*
 
 <p>이 경우 단순히 <code>t3.xlarge(4 vCPU / 16GiB)</code>로 Scale-up할 것인지, Backend, AI, DB를 별도 서버로 분리할 것인지 실제 병목과 비용을 기준으로 다시 비교한다.</p>
 
----
+
 
 <h3><strong>8.7 결론</strong></h3>
 
