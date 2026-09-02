@@ -412,9 +412,9 @@ GET /assets/*
 
 <p>현재 예상 트래픽만 보면 높은 CPU 사양이 필요한 수준은 아니지만, 하나의 EC2에서 Ubuntu, Docker, Nginx, Spring Backend, AI Server, MySQL을 모두 함께 운영해야 한다.</p>
 
-<p><code>t3.medium(2 vCPU / 4GiB)</code>은 비용이 저렴하지만 Spring Backend, AI Server, MySQL의 실제 메모리 사용량이 아직 확정되지 않았고, CD 과정에서 신,구 Backend Container를 동시에 실행할 경우 추가 메모리도 필요하다.</p>
+<p>t3.medium(2 vCPU / 4GiB)은 비용이 저렴하지만 Spring Backend, AI Server, MySQL의 실제 메모리 사용량이 아직 확정되지 않았다. 또한 CD 과정에서 신,구 Backend Container를 동시에 실행하는 경우 단일 Container 운영 시보다 메모리 사용량이 증가하므로, 배포 시점의 자원 여유도 함께 고려해야 한다</p>
 
-<p>반면 <code>t3.large(2 vCPU / 8GiB)</code>는 월 Compute 비용이 약 $75.92로, 월 운영 예산 30만 원 전체를 EC2에 사용하는 수준은 아니면서 초기 운영에 필요한 메모리 여유를 확보할 수 있다.</p>
+<p>반면 t3.large(2 vCPU / 8GiB)는 월 Compute 비용이 약 $75.92로, 월 운영 예산 30만 원 전체를 EC2에 사용하는 수준은 아니면서 초기 운영에 필요한 메모리 여유를 확보할 수 있다.</p>
 
 <p>따라서 V1 초기 운영 인스턴스로 <strong>t3.large(2 vCPU / 8GiB)</strong>를 선정한다.</p>
 
