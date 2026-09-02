@@ -435,8 +435,6 @@ GET /assets/*
 <li>EC2 및 Container별 CPU·메모리 사용량</li>
 <li>Backend, AI Server, MySQL의 개별 자원 사용량</li>
 <li>배포 중 신·구 Container 동시 실행 시 남는 자원</li>
-<li>CPU Credit 잔량 및 지속적인 소진 여부</li>
-<li>평균 및 p95·p99 응답 시간</li>
 <li>오류율과 OOM 발생 여부</li>
 </ul>
 
