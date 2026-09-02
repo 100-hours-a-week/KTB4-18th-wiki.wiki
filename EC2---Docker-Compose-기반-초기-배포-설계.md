@@ -460,23 +460,8 @@ GET /assets/*
 
 
 
-<h3><strong>8.5 Container별 자원 제한</strong></h3>
 
-<p>Spring Backend 1GiB, AI Server 2GiB처럼 Container별 메모리를 사전에 임의로 확정하지 않는다.</p>
-
-<p>애플리케이션의 구성과 실제 부하에 따라 필요한 메모리가 달라질 수 있기 때문에, 전체 서비스를 실행한 뒤 측정된 사용량을 기준으로 Container별 CPU, 메모리 제한을 설정한다.</p>
-
-| 구성요소 | 확인할 항목 |
-|---|---|
-| OS, Docker, Nginx | 기본 CPU, 메모리 사용량 |
-| Spring Backend | JVM Heap, GC, Thread Pool |
-| AI Server | Python, AI 관련 메모리 사용량 |
-| MySQL | Buffer Pool, Connection, 전체 메모리 사용량 |
-| 여유 자원 | 피크 부하, 신,구 Container 동시 실행을 위한 공간 |
-
-
-
-<h3><strong>8.6 Scale-down / Scale-up 기준</strong></h3>
+<h3><strong>8.5 Scale-down / Scale-up 기준</strong></h3>
 
 <p>실제 운영 결과 t3.large의 자원이 과도하게 남고, 신,구 Container 동시 실행 상황에서도 충분한 여유가 확인된다면 <strong>t3.medium으로 Scale-down</strong>하여 월 고정비를 줄인다.</p>
 
@@ -494,7 +479,7 @@ GET /assets/*
 
 
 
-<h3><strong>8.7 결론</strong></h3>
+<h3><strong>8.6 결론</strong></h3>
 
 <p>머문음의 예상 트래픽만 보면 높은 CPU 사양이 필요한 수준은 아니지만, 하나의 EC2에서 Spring Backend, AI Server, MySQL을 동시에 운영하고 배포 과정에서 신,구 Container의 동시 실행도 고려해야 한다.</p>
 
