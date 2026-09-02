@@ -403,7 +403,6 @@ GET /assets/*
 | t3.medium | 2 | 4GiB | 약 $0.052 | 약 $37.96 |
 | **t3.large** | **2** | **8GiB** | **약 $0.104** | **약 $75.92** |
 | t3.xlarge | 4 | 16GiB | 약 $0.208 | 약 $151.84 |
-
 <p>※ 월 비용은 EC2를 24시간 상시 운영한다고 가정하고 <code>365일 × 24시간 ÷ 12개월 = 월평균 730시간</code>을 기준으로 계산하였다.</p>
 
 <h3><strong>8.2 t3.large 선정 이유</strong></h3>
@@ -418,22 +417,20 @@ GET /assets/*
 
 <p>따라서 V1 초기 운영 인스턴스로 <strong>t3.large(2 vCPU / 8GiB)</strong>를 선정한다.</p>
 
-<h3><strong>8.3 자원 검증 및 확장 기준</strong></h3>
+### **8.3 자원 검증 및 확장 기준**
 
-<p>t3.large를 최종 사양으로 고정하지 않고 실제 서비스 운영과 테스트를 통해 적정성을 검증한다.</p>
+t3.large를 최종 사양으로 고정하지 않고 실제 서비스 운영과 테스트를 통해 적정성을 검증한다.
 
-<ul>
-<li>EC2 및 Container별 CPU, 메모리 사용량</li>
-<li>Spring JVM Heap 및 GC 상태</li>
-<li>AI Server와 MySQL의 메모리 사용량</li>
-<li>Swap 및 OOM 발생 여부</li>
-<li>신,구 Container 동시 실행 시 자원 여유</li>
-</ul>
+- EC2 및 Container별 CPU, 메모리 사용량
+- Spring JVM Heap 및 GC 상태
+- AI Server와 MySQL의 메모리 사용량
+- Swap 및 OOM 발생 여부
+- 신,구 Container 동시 실행 시 자원 여유
 
-<p>특히 AI Server는 사용하는 모델과 구성에 따라 자원 요구량이 달라질 수 있으므로 AI팀과 실제 실행 방식을 확인한 뒤 측정 결과를 반영한다.</p>
+특히 AI Server는 사용하는 모델과 구성에 따라 자원 요구량이 달라질 수 있으므로 AI팀과 실제 실행 방식을 확인한 뒤 측정 결과를 반영한다.
 
-<p>측정 결과 자원이 충분히 남는다면 <strong>t3.medium으로 Scale-down</strong>하여 월 고정비를 줄인다.</p>
+측정 결과 자원이 충분히 남는다면 **t3.medium으로 Scale-down**하여 월 고정비를 줄인다.
 
-<p>반대로 자원이 지속적으로 부족하거나 안정적인 운영이 어렵다면 <strong>t3.xlarge로 Scale-up</strong>할지, Backend, AI, DB를 별도 서버로 분리할지 실제 병목과 비용을 기준으로 다시 비교한다.</p>
+반대로 자원이 지속적으로 부족하거나 안정적인 운영이 어렵다면 **t3.xlarge로 Scale-up**할지, Backend, AI, DB를 별도 서버로 분리할지 실제 병목과 비용을 기준으로 다시 비교한다.
 
-<p><strong>t3.large로 초기 운영 → 실제 자원 사용량 측정 → 필요에 따라 Scale-down, Scale-up 또는 서버 분리</strong></p>
+**t3.large로 초기 운영 → 실제 자원 사용량 측정 → 필요에 따라 Scale-down, Scale-up 또는 서버 분리**
