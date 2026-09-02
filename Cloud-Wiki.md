@@ -285,5 +285,4 @@ V1에서는 Frontend, Backend, AI Server를 실행하기 위한 일반적인 Com
 
 ---
 
-<h3><strong>2. Docker 컨테이너 구성 설계</strong></h3>
-[text](https://github.com/100-hours-a-week/KTB4-18th-wiki/wiki/2.-Docker-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88-%EA%B5%AC%EC%84%B1-%EC%84%A4%EA%B3%84)
+### [[2. Docker 컨테이너 구성 설계]]
