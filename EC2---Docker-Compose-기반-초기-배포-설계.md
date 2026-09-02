@@ -387,21 +387,18 @@ GET /assets/*
 
 --- 
 
-<h3><strong>8 EC2 인스턴스 선정</strong></h3>
+### **8 EC2 인스턴스 선정**
 
-<p>머문음 V1은 Nginx, Frontend 정적 빌드 파일, Spring Backend, AI Server, MySQL을 하나의 EC2에서 운영한다.</p>
+머문음 V1은 Nginx, Frontend 정적 빌드 파일, Spring Backend, AI Server, MySQL을 하나의 EC2에서 운영한다.
 
-<p>현재 예상 트래픽만으로 인스턴스를 결정하기보다, 하나의 서버에서 여러 프로세스를 동시에 실행할 때 필요한 메모리와 배포 과정에서 신,구 Container가 일시적으로 함께 실행되는 상황까지 고려하여 인스턴스 크기를 선정하였다.</p>
+인스턴스는 예상 트래픽뿐만 아니라 여러 서비스를 동시에 실행할 때 필요한 메모리와 배포 과정에서 신,구 Container가 일시적으로 함께 실행되는 상황을 고려하여 선정하였다.
 
-<p>또한 머문음의 월 운영 예산은 최대 30만 원이며, 해당 예산에는 EC2뿐만 아니라 EBS, 네트워크, 백업, AI 및 외부 API 사용료 등이 함께 포함된다.</p>
+머문음의 월 운영 예산은 최대 30만 원이며, EC2뿐만 아니라 EBS, 네트워크, 백업, AI 및 외부 API 비용까지 포함된다. 따라서 필요 이상으로 큰 인스턴스를 사용하지 않되, 초기 운영에 필요한 자원 여유를 확보하는 것을 기준으로 하였다.
 
-<p>따라서 필요 이상으로 큰 인스턴스를 사용하지 않되, 초기 운영에 필요한 자원 여유를 확보하는 것을 기준으로 하였다.</p>
-
-참고: https://aws.amazon.com/ko/ec2/instance-types/t3/
 
 ---
 
-<h3><strong>8.1 인스턴스 후보</strong></h3>
+### **8.1 인스턴스 후보**
 
 | 인스턴스 | vCPU | Memory | 시간당 비용 | 월 730시간 기준 |
 |---|---:|---:|---:|---:|
@@ -409,83 +406,51 @@ GET /assets/*
 | **t3.large** | **2** | **8GiB** | **약 $0.104** | **약 $75.92** |
 | t3.xlarge | 4 | 16GiB | 약 $0.208 | 약 $151.84 |
 
-<p>※ 월 비용은 EC2를 24시간 상시 운영한다고 가정하고 <code>365일 × 24시간 ÷ 12개월 = 월평균 730시간</code>을 기준으로 계산하였다.</p>
+※ 월 비용은 EC2를 24시간 상시 운영한다고 가정하고 `365일 × 24시간 ÷ 12개월 = 월평균 730시간`을 기준으로 계산하였다.
 
+---
 
+### **8.2 t3.large 선정 이유**
 
-<h3><strong>8.2 예상 트래픽과 자원 기준</strong></h3>
+현재 머문음의 예상 트래픽은 다음과 같다.
 
-<p>현재 머문음의 예상 트래픽은 다음과 같다.</p>
+- 전체 평균 약 **0.22 RPS**
+- 알림 발송 상황을 가정한 부하 테스트 기준 상한: **1분 구간 평균 60 RPS**
 
-<ul>
-<li>전체 평균 약 <strong>0.22 RPS</strong></li>
-<li>알림 발송 상황을 가정한 부하 테스트 상한: <strong>1분 구간 평균 60 RPS</strong></li>
-</ul>
+예상 트래픽만 보면 높은 CPU 사양이 필요한 수준은 아니지만, 하나의 EC2에서 Ubuntu, Docker, Nginx, Spring Backend, AI Server, MySQL을 모두 동시에 운영해야 한다.
 
-<p>현재 예상 트래픽 규모만 보면 높은 CPU 사양이 필요한 수준이라고 판단하기는 어렵다.</p>
+`t3.medium(2 vCPU / 4GiB)`은 비용이 저렴하지만 현재는 Spring Backend, AI Server, MySQL의 실제 메모리 사용량이 확정되지 않았으며, CD 과정에서 신,구 Backend Container를 동시에 실행할 경우 추가 메모리도 필요하다.
 
-<p>하지만 머문음은 하나의 EC2에서 Spring Backend, AI Server, MySQL을 동시에 실행하므로 요청 처리량뿐만 아니라 <strong>여러 프로세스가 동시에 사용하는 메모리와 배포 과정에서 일시적으로 증가하는 메모리 사용량</strong>을 주요 기준으로 고려하였다.</p>
+반면 `t3.large(2 vCPU / 8GiB)`는 월 Compute 비용이 약 $75.92로 전체 월 운영 예산 30만 원 안에서 초기 운영 여유를 확보할 수 있는 수준이라고 판단하였다.
 
+따라서 **V1 초기 운영 인스턴스로 t3.large(2 vCPU / 8GiB)를 선정하였다.**
 
+다만 8GiB를 최종 필요 사양으로 확정한 것은 아니며 실제 서비스 운영과 부하 테스트를 통해 적정성을 검증한다.
 
-<h3><strong>8.3 t3.large 선정 이유</strong></h3>
+---
 
-<p><code>t3.medium(2 vCPU / 4GiB)</code>은 비용이 저렴하지만 4GiB 안에서 Ubuntu, Docker, Nginx, Spring Backend, AI Server, MySQL을 모두 동시에 운영해야 한다.</p>
+### **8.3 자원 검증 및 확장 기준**
 
-<p>또한 CD 과정에서 서비스 중단을 최소화하기 위해 신,구 Backend Container를 일정 시간 동시에 실행할 경우 평상시보다 추가 메모리가 필요하다.</p>
+실제 운영에서는 다음 항목을 중심으로 자원 사용량을 확인한다.
 
-<p>현재 Spring Backend, AI Server, MySQL의 실제 메모리 사용량이 확정되지 않은 상황에서 t3.medium의 4GiB가 운영과 배포를 위한 충분한 여유를 제공한다고 판단하기 어렵다.</p>
+- EC2 및 Container별 CPU, 메모리 사용량
+- Spring JVM Heap 및 GC 상태
+- AI Server와 MySQL의 메모리 사용량
+- Swap 및 OOM 발생 여부
+- 신,구 Container 동시 실행 시 자원 여유
 
-<p>반면 <code>t3.large(2 vCPU / 8GiB)</code>의 월 Compute 비용은 약 $75.92로, 월 운영 예산 30만 원 전체를 EC2에 사용하는 수준은 아니다.</p>
+특히 AI Server는 사용하는 모델과 구성에 따라 자원 요구량이 달라질 수 있으므로 AI팀과 실제 실행 방식을 확인한 뒤 측정 결과를 반영한다.
 
-<p>따라서 초기 운영 안정성을 위한 물리 메모리 여유를 확보하기 위해 <strong>V1 초기 운영 인스턴스로 t3.large(2 vCPU / 8GiB)를 선정하였다.</strong></p>
+측정 결과 t3.large의 자원이 충분히 남는다면 **t3.medium으로 Scale-down**하여 월 고정비를 줄인다.
 
-<p>다만 8GiB가 실제 서비스에 반드시 필요한 메모리라고 확정한 것은 아니며, 실제 운영 및 부하 테스트를 통해 적정성을 다시 검증한다.</p>
+반대로 자원이 지속적으로 부족하거나 안정적인 서비스 운영이 어렵다면 **t3.xlarge로 Scale-up**할지, Backend, AI, DB를 별도 서버로 분리할지 실제 병목과 비용을 기준으로 다시 비교한다.
 
+---
 
+### **8.4 결론**
 
-<h3><strong>8.4 자원 사용량 검증</strong></h3>
+머문음 V1은 낮은 예상 트래픽만을 기준으로 가장 작은 인스턴스를 선택하기보다, 하나의 EC2에서 여러 서비스를 동시에 운영하고 배포할 수 있는 메모리 여유를 고려하였다.
 
-<p>t3.large를 최종 사양으로 고정하지 않고 실제 서비스 테스트를 통해 적정성을 검증한다.</p>
+따라서 초기 운영 인스턴스로 **t3.large(2 vCPU / 8GiB)**를 선정하고 실제 사용량을 측정하여 인스턴스 크기를 조정한다.
 
-<ul>
-<li>EC2 및 Container별 CPU, 메모리 사용량</li>
-<li>Spring JVM Heap 및 GC 상태</li>
-<li>AI Server와 MySQL의 메모리 사용량</li>
-<li>Swap 및 OOM 발생 여부</li>
-<li>신,구 Container 동시 실행 시 자원 여유</li>
-</ul>
-
-<p>특히 AI Server는 사용하는 모델과 구성에 따라 필요한 자원이 달라질 수 있으므로 외부 LLM API 사용 여부, Embedding Model 실행 여부, Vector Index의 메모리 적재 여부 등을 AI팀과 확인하고 실제 사용량을 기준으로 판단한다.</p>
-
-
-
-
-<h3><strong>8.5 Scale-down / Scale-up 기준</strong></h3>
-
-<p>실제 운영 결과 t3.large의 자원이 과도하게 남고, 신,구 Container 동시 실행 상황에서도 충분한 여유가 확인된다면 <strong>t3.medium으로 Scale-down</strong>하여 월 고정비를 줄인다.</p>
-
-<p>반대로 다음 상황이 지속적으로 발생하면 Scale-up 또는 서버 분리를 검토한다.</p>
-
-<ul>
-<li>가용 메모리가 지속적으로 부족한 경우</li>
-<li>Swap 사용이나 OOM이 발생하는 경우</li>
-<li>JVM GC 증가와 함께 응답 성능이 저하되는 경우</li>
-<li>AI Server와 MySQL을 동시에 안정적으로 운영하기 어려운 경우</li>
-<li>신,구 Container를 동시에 실행할 자원 여유가 부족한 경우</li>
-</ul>
-
-<p>이 경우 단순히 <code>t3.xlarge(4 vCPU / 16GiB)</code>로 Scale-up할 것인지, Backend, AI, DB를 별도 서버로 분리할 것인지 실제 병목과 비용을 기준으로 다시 비교한다.</p>
-
-
-
-<h3><strong>8.6 결론</strong></h3>
-
-<p>머문음의 예상 트래픽만 보면 높은 CPU 사양이 필요한 수준은 아니지만, 하나의 EC2에서 Spring Backend, AI Server, MySQL을 동시에 운영하고 배포 과정에서 신,구 Container의 동시 실행도 고려해야 한다.</p>
-
-<p>가장 저렴한 인스턴스를 선택하기보다 초기 운영에 필요한 물리 메모리 여유를 확보하는 것을 우선하였다.</p>
-
-<p>따라서 V1 초기 운영 인스턴스로 <strong>t3.large(2 vCPU / 8GiB)</strong>를 선정하고, 실제 운영 및 부하 테스트 결과에 따라 인스턴스 크기를 다시 조정한다.</p>
-
-
-<p><strong>초기 운영 여유 확보 → 실제 자원 사용량 측정 → 측정 결과에 따라 Scale-down / Scale-up</strong></p>
+**t3.large로 초기 운영 → 실제 자원 사용량 측정 → 필요에 따라 Scale-down, Scale-up 또는 서버 분리**
