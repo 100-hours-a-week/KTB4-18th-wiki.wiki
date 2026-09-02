@@ -395,7 +395,6 @@ GET /assets/*
 
 <p>또한 월 운영 예산 30만 원에는 EC2뿐만 아니라 EBS, 네트워크, 백업, AI 및 외부 API 비용도 포함되므로, 필요 이상으로 큰 인스턴스를 사용하지 않되 초기 운영에 필요한 자원 여유를 확보하는 것을 기준으로 한다.</p>
 
-참고: https://aws.amazon.com/ko/ec2/instance-types/t3/
 
 <h3><strong>8.1 인스턴스 후보</strong></h3>
 
