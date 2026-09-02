@@ -352,7 +352,9 @@ GET /assets/*
 <li>운영 접속은 Session Manager를 우선한다.</li>
 <li>SSH가 필요하면 관리자 공인 IP **<code>/32</code>**만 일시적으로 허용한다.</li>
 </ul>
+
 ---
+
 <h3><strong>7. Docker 구성</strong></h3>
 <h3><strong>7.1 Docker 를 사용하는 이유</strong></h3>
 <p>머문음에서 Docker를 사용하는 목적은 단순히 모든 프로그램을 컨테이너로 실행하는 것이 아니다. 변경이 잦은 Spring Backend와 AI Server의 실행 환경을 이미지로 고정하고, 배포 실패 시 이전 버전으로 빠르게 되돌리기 위함이다.</p>
