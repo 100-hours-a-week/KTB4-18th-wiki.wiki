@@ -255,9 +255,9 @@ V1에서는 Frontend, Backend, AI Server를 실행하기 위한 일반적인 Com
 
 Storage, Network, Database 비용은 제외하고 순수 Compute 비용만 비교하였다.
 
-| CSP | 비교 서버 | 성능 | 시간당 비용 | 월 730시간 기준 비용 | 스타트업 크레딧 |
+| CSP | 비교 서버 | 성능 | 시간당 비용(ubuntu) | 월 730시간 기준 비용 | 스타트업 크레딧 |
 |---|---|---|---:|---:|---:|
-| AWS | EC2 t3.medium | 2 vCPU / 4GiB | 약 $0.052 | 약 $37.96 | 약 $1,000 |
+| AWS | EC2 t3.medium | 2 vCPU / 4GiB | 약 $0.052 | 약 $40.15 | 약 $1,000 |
 | Azure | VM Standard_B2s | 2 vCPU / 4GiB | 약 $0.052 | 약 $37.96 | 약 $1,000 |
 | GCP | Compute Engine e2-medium | 2 vCPU / 4GiB | 약 $0.043 | 약 $31.39 | 약 $2,000 |
 
