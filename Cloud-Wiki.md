@@ -264,8 +264,6 @@ Storage, Network, Database 비용은 제외하고 순수 Compute 비용만 비�
 | Azure | VM Standard_B2s | 2 vCPU / 4GiB | 약 $0.052 | 약 $37.96 | 약 $1,000 |
 | GCP | Compute Engine e2-medium | 2 vCPU / 4GiB | 약 $0.043 | 약 $31.39 | 약 $2,000 |
 
-※ VM별 CPU 구조와 버스터블 특성이 다르므로 완전히 동일한 성능 비교는 아니며, V1에서 사용할 수 있는 비슷한 사양의 Compute 비용을 비교하였다.
-
 ※ 스타트업 크레딧은 각 CSP 프로그램의 자격 충족 시 제공되며, 세부 자격요건 및 실제 지급 금액은 프로그램별로 상이하다.
 #### 5.2 비용 비교
 
