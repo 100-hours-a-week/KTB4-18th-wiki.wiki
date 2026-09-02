@@ -285,4 +285,4 @@ V1에서는 Frontend, Backend, AI Server를 실행하기 위한 일반적인 Com
 
 ---
 
-### [[2. Docker 컨테이너 구성 설계]]
+### [[1. EC2 + Docker Compose 기반 초기 배포 설계]]
