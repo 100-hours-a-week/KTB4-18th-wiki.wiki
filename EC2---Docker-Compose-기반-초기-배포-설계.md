@@ -22,7 +22,7 @@
 
 ## **2. V1 아키텍처 개요**
 
-<img width="1512" height="705" alt="스크린샷 2026-09-03 19 53 15" src="https://github.com/user-attachments/assets/d5977a7a-8fbc-4d29-b060-7d266d7e66b3" />
+<img width="700" alt="스크린샷 2026-09-03 21 13 40" src="https://github.com/user-attachments/assets/bdaed4e4-2d71-40c1-8b58-12529fa96806" />
 
 
 <br>
@@ -87,7 +87,7 @@ AI Server와 RDS는 인터넷에 직접 공개하지 않는다. AI Server는 Doc
 | 단계 비율 남는 수              |     |        |
 | ----------------------- | --- | ------ |
 | 스포티파이 추정 사용자            | -   | 389만 명 |
-| 10\\\~20대               | 50% | 195만 명 |
+| 10~20대               | 50% | 195만 명 |
 | 그중 SNS에 기록을 활발히 남기는 비율  | 60% | 117만 명 |
 | 그중 새 앱을 월 1회 이상 설치하는 비율 | 60% | 70만 명  |
 
@@ -105,7 +105,7 @@ AI Server와 RDS는 인터넷에 직접 공개하지 않는다. AI Server는 Doc
 
 ```
 
-여기에 MAU 전환율 40\\\~80%를 적용한다.
+여기에 MAU 전환율 40~80%를 적용한다.
 
 | 다운로드 수 / MAU 전환율 40% 60% 80%     |        |        |        |
 | -------------------------------- | ------ | ------ | ------ |
@@ -249,7 +249,7 @@ V1에서는 09시, 18시, 02시의 일괄 알림을 사용하지 않는다. 위�
 - 여행/공연/축제 등 이동 맥락과 연결된 캠페인
 - 첫 기록 후 일정 기간 추가 기록이 없는 사용자의 재방문 알림
 - 여행/음악 콘텐츠 제작자와 협업한 초기 기록 사례 확보
-- 기본 빈도는 알림 피로와 이탈을 줄이기 위해 1\\\~2주에 1회로 제한
+- 기본 빈도는 알림 피로와 이탈을 줄이기 위해 1~2주에 1회로 제한
 
 대량 알림은 한 시각에 모두 발송하지 않고 배치 단위로 분산해 사용자 경험과 서버 부하를 함께 관리한다. 3.6절의 60 RPS는 분산 발송을 적용하기 전의 보수적인 피크 상한이다.
 
@@ -277,7 +277,7 @@ V1에서는 Frontend, Backend, AI Server를 실행하기 위한 일반적인 Com
 
 ### **4.3 스타트업 크레딧**
 
-초기 스타트업 크레딧은 CSP별로 약 $1,000\\\~$2,000의 차이가 있다. 그러나 2 vCPU / 4GiB Compute 비용이 월 $30\\\~40 수준이므로 모두 초기 운영에 충분하다고 판단하고 크레딧 차이를 주요 선정 기준으로 두지 않았다.
+초기 스타트업 크레딧은 CSP별로 약 $1,000~$2,000의 차이가 있다. 그러나 2 vCPU / 4GiB Compute 비용이 월 $30~40 수준이므로 모두 초기 운영에 충분하다고 판단하고 크레딧 차이를 주요 선정 기준으로 두지 않았다.
 
 ### **4.4 AWS 선택 이유**
 
@@ -311,11 +311,11 @@ V1에서는 Frontend, Backend, AI Server를 실행하기 위한 일반적인 Com
 | **`t3.large`**                          | **2** | **8GiB** | **약 $0.104** | **약 $75.92** |
 | **`t3.xlarge`**                         | 4     | 16GiB    | 약 $0.208     | 약 $151.84    |
 
-> 월 비용은 EC2를 24시간 상시 운영한다고 가정하고 \\*\\*`365일 × 24시간 ÷ 12개월 = 월평균 730시간`\\\*\\\*을 기준으로 계산한 Compute 비용이다. EBS, 네트워크 트래픽 및 공인 IPv4 비용은 포함하지 않았다.
+> 월 비용은 EC2를 24시간 상시 운영한다고 가정하고 **`365일 × 24시간 ÷ 12개월 = 월평균 730시간`**을 기준으로 계산한 Compute 비용이다. EBS, 네트워크 트래픽 및 공인 IPv4 비용은 포함하지 않았다.
 
 ### **5.2 초기 사양**
 
-초기 App EC2는 \\*\\*`t3.large(2 vCPU / 8GiB)`\\\*\\\*로 구성한다.
+초기 App EC2는 **`t3.large(2 vCPU / 8GiB)`**로 구성한다.
 
 평상시에는 Backend와 AI Server를 각각 하나씩 실행하지만, Backend 배포 중에는 기존 Container를 유지한 상태에서 신규 Container를 먼저 실행하므로 Backend Container 두 개가 일시적으로 함께 실행된다.
 
@@ -468,7 +468,7 @@ logging:
 
 ### **6.7 Secret 관리**
 
-V1에서는 AWS Systems Manager Parameter Store의 \\*\\*`SecureString`\\\*\\\*으로 운영 Secret을 관리한다.
+V1에서는 AWS Systems Manager Parameter Store의 **`SecureString`**으로 운영 Secret을 관리한다.
 
 - EC2 IAM Role에 필요한 Parameter만 읽을 수 있는 권한을 부여한다.
 - EC2와 CI/CD에 장기 AWS Access Key를 저장하지 않는다.
@@ -488,16 +488,22 @@ restart: unless-stopped
 
 ```
 
-- Backend와 AI Server에 \\*\\*`unless-stopped`\\\*\\\*를 적용한다.
+- Backend와 AI Server에 **`unless-stopped`**를 적용한다.
 - 운영자가 명시적으로 중지한 Container는 자동으로 다시 실행하지 않는다.
 - 잘못된 설정으로 무한 재시작하는 상황은 로그와 알림을 통해 감지한다.
 - Restart 정책은 애플리케이션 오류 자체를 해결하지 않으므로 Health Check 및 모니터링과 함께 사용한다.
 
-의존 서비스의 기동 순서는 \\*\\*`depends_on`\\\*\\\*만으로 보장하지 않는다. 각 애플리케이션이 연결 실패 시 제한된 횟수로 재시도하도록 구성하고 Health Check로 실제 준비 상태를 확인한다.
+의존 서비스의 기동 순서는 **`depends_on`**만으로 보장하지 않는다. 각 애플리케이션이 연결 실패 시 제한된 횟수로 재시도하도록 구성하고 Health Check로 실제 준비 상태를 확인한다.
 
 ### **6.9 Image Registry**
 
-Backend와 AI Server Image는 Amazon ECR에 저장한다.
+머문음 V1은 빠른 출시와 배포 환경 구축을 우선한다.
+
+현재 규모에서는 ECR, GHCR, Docker Hub 중 어떤 Registry를 선택하더라도 서비스 운영에 미치는 차이가 크지 않으며, Image 저장 비용과 성능 또한 주요 의사결정 요소가 아니다. 
+따라서 Registry별 기능과 비용을 별도로 비교하지 않는다.
+
+운영 환경으로 AWS를 사용하므로 별도의 서비스와 인증 체계를 추가하지 않고 Amazon ECR을 사용한다. 
+Backend와 AI Server Image는 GitHub Actions에서 Build하고 ECR에 저장한 뒤, App EC2에서 Pull하여 실행한다.
 
 ```
 GitHub Actions
@@ -509,7 +515,7 @@ GitHub Actions
 
 ```
 
-- 운영 EC2에는 Image Build 도구나 Source Code를 둘 필요가 없다.
+- 운영 EC2에는 Image Build 도구나 Source Code를 저장하지 않는다.
 - EC2 IAM Role에는 대상 ECR Repository의 Image Pull 권한만 부여한다.
 - CI/CD Role에는 필요한 Repository의 Image Push 권한을 부여한다.
 - Backend와 AI Server는 별도의 ECR Repository로 관리한다.
@@ -546,14 +552,23 @@ backend:production
 
 Image Tag와 배포 일시, Commit, 배포 결과를 기록하여 현재 운영 중인 버전을 추적할 수 있게 한다.
 
-### **6.11 Compose 파일 관리 원칙**
+
+### **6.11 Repository 관리**
+
+Frontend, Backend와 AI Server는 각각 별도의 Git Repository로 관리한다.
+
+각 Repository의 변경 사항은 해당 애플리케이션의 CI/CD만 실행하며, 변경되지 않은 다른 애플리케이션은 다시 Build하거나 배포하지 않는다.
+
+
+
+### **6.12 Compose 파일 관리 원칙**
 
 - Compose 파일은 Git에서 버전 관리한다.
 - 운영 Image 버전은 배포 시 명시적으로 전달한다.
 - 개발용 Compose 설정과 운영용 설정을 분리한다.
 - Container별 CPU 및 메모리 제한을 설정한다.
 - Backend와 AI Server에 개별 Health Check를 설정한다.
-- 배포 전 \\*\\*`docker compose config`\\\*\\\*로 설정 유효성을 검사한다.
+- 배포 전 **`docker compose config`**로 설정 유효성을 검사한다.
 - 배포 후 실제 실행 Image와 Health 상태를 확인한다.
 - 롤백에 필요한 직전 Image Tag를 보관한다.
 
