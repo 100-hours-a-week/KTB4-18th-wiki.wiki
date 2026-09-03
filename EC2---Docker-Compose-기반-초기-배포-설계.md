@@ -91,9 +91,9 @@ AI Server와 RDS는 인터넷에 직접 공개하지 않는다. AI Server는 Doc
 | 그중 SNS에 기록을 활발히 남기는 비율  | 60% | 117만 명 |
 | 그중 새 앱을 월 1회 이상 설치하는 비율 | 60% | 70만 명  |
 
-\\\<img width="434" height="274" alt="스포티파이 사용자 근거 자료 2" src="https://github.com/user-attachments/assets/aefb2eb1-d880-4082-97eb-49145339277c" />
+<img width="434" height="274" alt="스포티파이 사용자 근거 자료 2" src="https://github.com/user-attachments/assets/aefb2eb1-d880-4082-97eb-49145339277c" />
 
-\\\<img width="450" height="387" alt="스포티파이 사용자 근거 자료 1" src="https://github.com/user-attachments/assets/8a5acaf0-90f5-4b48-8439-8fb2fbb222c3" />
+<img width="450" height="387" alt="스포티파이 사용자 근거 자료 1" src="https://github.com/user-attachments/assets/8a5acaf0-90f5-4b48-8439-8fb2fbb222c3" />
 
 ### **3.2 MAU — 유사 신규 앱 기준**
 
