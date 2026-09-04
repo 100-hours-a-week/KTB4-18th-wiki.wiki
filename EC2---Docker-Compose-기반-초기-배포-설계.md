@@ -583,6 +583,157 @@ Frontend, Backend와 AI Server는 각각 별도의 Git Repository로 관리한�
 
 ```
 
+### **6.13 최종 docker-compose.yaml**
+
+- **Compose 대상:** Spring Backend와 AI Server만 Docker Compose로 관리
+    - Frontend는 정적 파일, DB는 RDS로 분리되어 있어 Container로 관리할 필요가 없음.
+- **Docker Network:** Backend와 AI Server를 전용 Bridge Network로 연결
+    - AI Server는 외부에 Port를 공개하지 않고 Backend에서만 접근하도록 구성.
+- **Backend Port:** `127.0.0.1:8081/8082` 사용
+    - 신/구 Backend를 동시에 실행한 뒤 Readiness 확인 후 Nginx 대상 전환을 위해 사용.
+- **Health Check:** Backend와 AI Server에 개별 Health Check 적용
+    - Container가 단순히 실행 중인지가 아니라 실제 요청 처리 가능 상태인지 확인.
+- **Restart 정책:** `restart: unless-stopped`
+    - 예기치 않은 종료나 EC2 재부팅 후 자동 복구를 위해 적용.
+- **Volume:** Backend와 AI Server에는 Persistent Volume 미사용
+    - 사용자 데이터는 RDS에 저장하므로 Container를 Stateless하게 유지.
+- **Log Rotation:** `max-size`, `max-file` 설정
+    - Docker 로그 누적으로 EC2 Disk가 가득 차는 문제를 방지.
+- **Image Registry:** Amazon ECR 사용
+    - AWS 운영 환경과 IAM 권한 체계를 통합해 Image Pull/Push를 관리.
+- **Image Tag:** Commit SHA 기반 Tag 사용
+    - 배포 버전을 Git Commit과 연결하고 문제 발생 시 이전 Image로 롤백 가능하게 구성.
+- **Secret:** Parameter Store `SecureString` 사용
+    - DB 비밀번호, API Key 등을 Compose 파일이나 Git에 직접 저장하지 않도록 구성.
+
+```yaml
+name: meomuneum-v1
+
+# 배포 구조
+# - AI Server는 Docker 내부 네트워크에서만 접근한다.
+# - Backend는 Blue(8081)와 Green(8082) 중 하나를 실행한다.
+# - 배포 검증이 끝나면 Nginx Upstream을 신규 Backend로 전환한다.
+
+# 로그 파일이 디스크를 모두 사용하지 않도록 크기와 개수를 제한한다.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+# Blue와 Green Backend에 동일하게 적용되는 설정이다.
+x-backend-common: &backend-common
+  restart: unless-stopped
+
+  # 배포 스크립트가 SSM Parameter Store에서 설정값을 조회해
+  # 컨테이너 실행 전에 해당 경로에 환경변수 파일을 생성한다.
+  env_file:
+    - /run/meomuneum/backend.env
+
+  environment:
+    SPRING_PROFILES_ACTIVE: prod
+
+    # Docker DNS를 통해 AI Server에 접근한다.
+    AI_BASE_URL: http://ai-server:8000
+
+  networks:
+    - app-network
+
+  logging: *default-logging
+
+  # 단일 EC2에서 Backend와 AI Server가 자원을 공유하므로
+  # 측정 결과에 따라 각 컨테이너의 최대 사용량을 제한한다.
+  mem_limit: ${BACKEND_MEM_LIMIT:?BACKEND_MEM_LIMIT is required}
+  cpus: "${BACKEND_CPU_LIMIT:?BACKEND_CPU_LIMIT is required}"
+
+  # 애플리케이션이 요청을 처리할 준비가 됐는지 확인한다.
+  # 이 검사가 성공한 Backend만 Nginx Upstream 전환 대상으로 사용한다.
+  # Backend 이미지에는 curl이 설치되어 있어야 한다.
+  healthcheck:
+    test:
+      - "CMD-SHELL"
+      - "curl -fsS http://localhost:8080/actuator/health/readiness || exit 1"
+    interval: 10s
+    timeout: 3s
+    retries: 10
+    start_period: 30s
+
+  # 컨테이너 종료 전 처리 중인 요청을 마무리할 시간을 제공한다.
+  stop_grace_period: 30s
+
+services:
+  ai-server:
+    # ECR에 저장된 AI Server 이미지를 실행한다.
+    image: ${ECR_REGISTRY:?ECR_REGISTRY is required}/meomuneum-ai:${AI_IMAGE_TAG:?AI_IMAGE_TAG is required}
+    container_name: meomuneum-ai
+
+    restart: unless-stopped
+
+    # AI Server 전용 환경변수 파일이다.
+    env_file:
+      - /run/meomuneum/ai.env
+
+    networks:
+      - app-network
+
+    # 8000번 포트는 Host에 연결하지 않고 app-network 내부에만 공개한다.
+    expose:
+      - "8000"
+
+    mem_limit: ${AI_MEM_LIMIT:?AI_MEM_LIMIT is required}
+    cpus: "${AI_CPU_LIMIT:?AI_CPU_LIMIT is required}"
+
+    # AI Server 프로세스와 요청 처리 가능 여부를 확인한다.
+    # AI Server 이미지에는 curl이 설치되어 있어야 한다.
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "curl -fsS http://localhost:8000/health || exit 1"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+    logging: *default-logging
+
+  backend-blue:
+    # Backend 공통 설정을 상속한다.
+    <<: *backend-common
+
+    image: ${ECR_REGISTRY:?ECR_REGISTRY is required}/meomuneum-backend:${BACKEND_BLUE_TAG:?BACKEND_BLUE_TAG is required}
+    container_name: meomuneum-backend-blue
+
+    # Host의 Loopback 주소에만 연결하여 외부 직접 접근을 차단한다.
+    # Host에서 실행되는 Nginx는 127.0.0.1:8081로 접근한다.
+    ports:
+      - "127.0.0.1:8081:8080"
+
+    # --profile blue을 지정했을 때만 실행한다.
+    profiles:
+      - blue
+
+  backend-green:
+    # Backend 공통 설정을 상속한다.
+    <<: *backend-common
+
+    image: ${ECR_REGISTRY:?ECR_REGISTRY is required}/meomuneum-backend:${BACKEND_GREEN_TAG:?BACKEND_GREEN_TAG is required}
+    container_name: meomuneum-backend-green
+
+    # Blue와 동시에 실행할 수 있도록 별도의 Host Port를 사용한다.
+    # Host에서 실행되는 Nginx는 127.0.0.1:8082로 접근한다.
+    ports:
+      - "127.0.0.1:8082:8080"
+
+    # --profile green을 지정했을 때만 실행한다.
+    profiles:
+      - green
+
+networks:
+  # Backend와 AI Server가 서비스 이름으로 통신하는 내부 네트워크다.
+  app-network:
+    driver: bridge
+```
+
 ---
 
 ## **7. V1 네트워크 및 접근 제어**
