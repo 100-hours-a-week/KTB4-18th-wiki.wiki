@@ -118,7 +118,11 @@ sequenceDiagram
     S->>A: POST /v1/transcriptions
     A->>A: Base64·형식·크기·길이 검증
 
-    alt 지원하지 않거나 손상된 오디오
+    alt Base64 디코딩 실패
+        A-->>S: 400 INVALID_AUDIO_BASE64
+        S-->>F: 요청 형식 오류 안내
+        F-->>U: 다시 시도하도록 안내
+    else 지원하지 않거나 손상된 오디오
         A-->>S: 415 UNSUPPORTED_AUDIO_FORMAT
         S-->>F: 녹음 형식 확인 안내
         F-->>U: 재녹음 안내
@@ -227,7 +231,7 @@ sequenceDiagram
 
                 A->>A: 중복 제거 및 필수 필드 검증
                 A->>A: 추천 결과 최대 5개 적용
-                A-->>S: 음악 추천 결과
+                A-->>S: 200 tracks 반환
                 S-->>F: 추천 결과 반환
                 F-->>U: 챗봇에 추천곡 카드 표시
             end
