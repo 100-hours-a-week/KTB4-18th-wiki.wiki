@@ -60,29 +60,38 @@ sequenceDiagram
         end
 
         W->>L: 사용자 메시지와 검색 컨텍스트 전달
-        L-->>W: 추천 조건·음악 후보·추천 이유
-        W->>M: 제목·아티스트 또는 트랙 ID 조회
 
-        alt iTunes 조회 실패
-            M-->>W: 조회 오류
-            W-->>A: 음악 제공자 오류
-            A-->>S: 503 MUSIC_CATALOG_UNAVAILABLE
+        alt 모델 호출 실패
+            L-->>W: 모델 오류
+            W-->>A: 모델 제공자 오류
+            A-->>S: 503 MODEL_UNAVAILABLE
             S-->>F: 추천 일시 중단 안내
             F-->>U: 잠시 후 다시 시도 안내
-        else 조회 가능한 곡이 없음
-            M-->>W: 검색 결과 없음
-            W-->>A: 빈 추천 결과
-            A-->>S: 200 tracks=[] 및 안내 메시지
-            S-->>F: 추천 결과 없음 반환
-            F-->>U: 다른 분위기 입력 안내
-        else iTunes 조회 성공
-            M-->>W: 실제 곡 정보와 미리듣기 URL
-            W->>W: 중복 제거 및 필수 필드 검증
-            W->>W: 추천 결과 최대 5개 적용
-            W-->>A: 최종 추천 결과
-            A-->>S: 200 tracks 반환
-            S-->>F: 추천 결과 반환
-            F-->>U: 추천곡 카드 표시
+        else 모델 호출 성공
+            L-->>W: 추천 조건·음악 후보·추천 이유
+            W->>M: 제목·아티스트 또는 트랙 ID 조회
+
+            alt iTunes 조회 실패
+                M-->>W: 조회 오류
+                W-->>A: 음악 제공자 오류
+                A-->>S: 503 MUSIC_CATALOG_UNAVAILABLE
+                S-->>F: 추천 일시 중단 안내
+                F-->>U: 잠시 후 다시 시도 안내
+            else 조회 가능한 곡이 없음
+                M-->>W: 검색 결과 없음
+                W-->>A: 빈 추천 결과
+                A-->>S: 200 tracks=[] 및 안내 메시지
+                S-->>F: 추천 결과 없음 반환
+                F-->>U: 다른 분위기 입력 안내
+            else iTunes 조회 성공
+                M-->>W: 실제 곡 정보와 미리듣기 URL
+                W->>W: 중복 제거 및 필수 필드 검증
+                W->>W: 추천 결과 최대 5개 적용
+                W-->>A: 최종 추천 결과
+                A-->>S: 200 tracks 반환
+                S-->>F: 추천 결과 반환
+                F-->>U: 추천곡 카드 표시
+            end
         end
     end
 ```
@@ -107,8 +116,8 @@ sequenceDiagram
     participant F as 모바일 클라이언트
     participant S as Spring Backend
     participant A as AI Server
-    participant T as STT API 또는 모델
     participant W as 추천 워크플로우
+    participant T as STT API 또는 모델
     participant L as LLM API 또는 모델
     participant M as iTunes API
 
@@ -145,19 +154,6 @@ sequenceDiagram
             F-->>U: 채팅 입력창에 전사문 표시
 
             U->>F: 전사문 확인·수정
-            U->>F: 전송 버튼 선택
-            F->>S: 확정 메시지 전송
-            S->>A: POST /v1/chat/messages
-            A->>W: 텍스트 음악 추천 요청
-            W->>L: 음악 추천 조건 또는 후보 생성
-            L-->>W: 추천 결과
-            W->>M: 제목·아티스트 또는 트랙 ID 조회
-            M-->>W: 실제 곡 정보와 미리듣기 URL
-            W->>W: 중복 제거 및 필수 필드 검증
-            W-->>A: 최종 추천 결과
-            A-->>S: 음악 추천 결과
-            S-->>F: 추천 결과 반환
-            F-->>U: 추천곡 카드 표시
         end
     end
 ```
@@ -182,58 +178,73 @@ sequenceDiagram
     participant F as 모바일 클라이언트
     participant S as Spring Backend
     participant A as AI Server
+    participant W as 추천 워크플로우
     participant V as VLM Provider
+    participant L as LLM API 또는 모델
     participant M as iTunes API
-    participant G as 추천 생성 모델
 
     U->>F: 풍경 사진 촬영
     F-->>U: 촬영한 사진 미리보기
     U->>F: 이 사진으로 추천받기
     F->>S: 사진 추천 요청
     S->>S: 사용자 인증 및 요청 확인
-    S->>A: POST /v1/image-recommendations
+    S->>A: POST /v1/chat/images
     A->>A: 이미지 형식·크기·손상 검증
 
-    alt 기술적으로 처리할 수 없는 이미지
-        A-->>S: 이미지 검증 오류
-        S-->>F: 재선택 또는 재촬영 안내
-        F-->>U: 오류 메시지 표시
+    alt Base64 디코딩 실패
+        A-->>S: 400 INVALID_IMAGE_BASE64
+        S-->>F: 요청 형식 오류 안내
+        F-->>U: 재촬영 안내
+    else 지원하지 않는 형식 또는 MIME 불일치
+        A-->>S: 415 MIME_TYPE_MISMATCH
+        S-->>F: 이미지 형식 확인 안내
+        F-->>U: 재촬영 안내
+    else 디코딩된 이미지 크기 초과
+        A-->>S: 413 IMAGE_TOO_LARGE
+        S-->>F: 허용 범위 초과 안내
+        F-->>U: 재촬영 안내
     else 검증된 이미지
-        A->>V: 추천 적합성 및 풍경 분석
-        V-->>A: 적합성·풍경 특징·검색 조건
+        A->>W: 추천 워크플로우 시작
+        W->>V: 추천 적합성 및 풍경 분석
 
-        alt 추천에 적합하지 않은 사진
-            A-->>S: 재촬영 필요 응답
+        alt VLM 호출 실패
+            V-->>W: 분석 오류
+            W-->>A: 모델 제공자 오류
+            A-->>S: 503 VLM_UNAVAILABLE
+            S-->>F: 추천 일시 중단 안내
+            F-->>U: 잠시 후 다시 시도 안내
+        else 추천에 적합하지 않은 사진
+            V-->>W: 풍경 특징 추출 실패
+            W-->>A: 빈 추천 결과
+            A-->>S: 200 tracks=[] · SCENE_NOT_RECOGNIZED
             S-->>F: 재촬영 안내
             F-->>U: 사진을 다시 찍어 주세요
         else 추천 가능한 사진
-            A->>M: 검색 조건 또는 트랙 후보 조회
+            V-->>W: 적합성·풍경 특징·검색 조건
+            W->>L: 풍경 특징과 검색 조건 전달
+            L-->>W: 추천 조건·음악 후보·추천 이유
+            W->>M: 제목·아티스트 또는 트랙 ID 조회
 
             alt iTunes 조회 실패
-                M-->>A: 조회 오류
+                M-->>W: 조회 오류
+                W-->>A: 음악 제공자 오류
                 A-->>S: 503 MUSIC_CATALOG_UNAVAILABLE
                 S-->>F: 추천 일시 중단 안내
                 F-->>U: 잠시 후 다시 시도 안내
             else 조회 가능한 곡이 없음
-                M-->>A: 검색 결과 없음
+                M-->>W: 검색 결과 없음
+                W-->>A: 빈 추천 결과
                 A-->>S: 200 tracks=[] 및 안내 메시지
                 S-->>F: 추천 결과 없음 반환
                 F-->>U: 다른 사진으로 재시도 안내
             else iTunes 조회 성공
-                M-->>A: 실제 음악 후보
-
-                alt 모델로 곡별 추천 이유 생성
-                    A->>G: 풍경 특징과 실제 음악 후보 전달
-                    G-->>A: 최종 순위와 추천 이유
-                else 문장 템플릿 사용
-                    A->>A: 풍경 특징 기반 추천 이유 생성
-                end
-
-                A->>A: 중복 제거 및 필수 필드 검증
-                A->>A: 추천 결과 최대 5개 적용
+                M-->>W: 실제 곡 정보와 미리듣기 URL
+                W->>W: 중복 제거 및 필수 필드 검증
+                W->>W: 추천 결과 최대 5개 적용
+                W-->>A: 최종 추천 결과
                 A-->>S: 200 tracks 반환
                 S-->>F: 추천 결과 반환
-                F-->>U: 챗봇에 추천곡 카드 표시
+                F-->>U: 추천곡 카드 표시
             end
         end
     end
@@ -285,10 +296,11 @@ sequenceDiagram
     participant F as 모바일 클라이언트
     participant S as Spring Backend
     participant A as AI Server
-    participant W as Open-Meteo API
+    participant W as 추천 워크플로우
+    participant WE as Open-Meteo API
     participant P as Google Places API
+    participant L as LLM API 또는 모델
     participant M as iTunes API
-    participant G as 추천 생성 모델
 
     U->>F: 위치 탐색 실행 및 권한 허용
     F->>F: 현재 격자의 앨범 커버 보유 여부 확인
@@ -297,51 +309,68 @@ sequenceDiagram
         F-->>U: 추천 요청 없이 기존 커버 표시
     else 앨범 커버가 없는 새로운 격자
         F->>S: 현재 좌표로 위치 추천 요청
+        S->>S: 사용자 인증 및 요청 확인
         S->>A: POST /v1/location/recommendations
         A->>A: 좌표 범위 검증 및 격자 단위 정규화
 
         alt 좌표 형식·범위 오류
-            A-->>S: INVALID_REQUEST
-            S-->>F: 오류 응답
+            A-->>S: 400 INVALID_REQUEST
+            S-->>F: 입력 오류 반환
             F-->>U: 위치를 확인해 주세요
         else 유효한 좌표
-            A->>A: 컨텍스트 캐시 조회 (선택)
+            A->>W: 추천 워크플로우 시작
+            W->>W: 컨텍스트 캐시 조회 (선택)
 
             opt 캐시 미적중
                 par 병렬 조회
-                    A->>W: 현재 날씨·일출일몰 조회
-                    W-->>A: 날씨 정보
+                    W->>WE: 현재 날씨·일출일몰 조회
+                    WE-->>W: 날씨 정보
                 and
-                    A->>P: 반경 500m 주변 장소 조회
-                    P-->>A: 장소 목록
+                    W->>P: 반경 500m 주변 장소 조회
+                    P-->>W: 장소 목록
                 end
 
                 opt 1차 결과가 희소한 경우
-                    A->>P: 반경 2km 재조회
-                    P-->>A: 확장 장소 목록
+                    W->>P: 반경 2km 재조회
+                    P-->>W: 확장 장소 목록
                 end
             end
 
-            A->>A: 지역 밀도·대표 카테고리·특징 장소 분석
+            W->>W: 지역 밀도·대표 카테고리·특징 장소 분석
 
             alt 모든 컨텍스트 소스 실패
-                A-->>S: LOCATION_CONTEXT_UNAVAILABLE
-                S-->>F: 일시적 오류 안내
-                F-->>U: 잠시 후 다시 시도해 주세요
+                W-->>A: 위치 컨텍스트 확보 실패
+                A-->>S: 503 LOCATION_CONTEXT_UNAVAILABLE
+                S-->>F: 추천 일시 중단 안내
+                F-->>U: 잠시 후 다시 시도 안내
             else 컨텍스트 확보
-                A->>A: 위치 컨텍스트 및 검색 조건 생성
-                A->>M: 검색 조건 기반 음악 조회
-                M-->>A: 실제 음악 후보
+                W->>W: 위치 컨텍스트 및 검색 조건 생성
+                W->>L: 위치 특징과 검색 조건 전달
+                L-->>W: 추천 조건·음악 후보
+                W->>M: 제목·아티스트 또는 트랙 ID 조회
 
-                opt 곡별 추천 이유 생성이 필요한 경우
-                    A->>G: 위치 특징과 실제 음악 후보 전달
-                    G-->>A: 최종 순위와 추천 이유
+                alt iTunes 조회 실패
+                    M-->>W: 조회 오류
+                    W-->>A: 음악 제공자 오류
+                    A-->>S: 503 MUSIC_CATALOG_UNAVAILABLE
+                    S-->>F: 추천 일시 중단 안내
+                    F-->>U: 잠시 후 다시 시도 안내
+                else 조회 가능한 곡이 없음
+                    M-->>W: 검색 결과 없음
+                    W-->>A: 빈 추천 결과
+                    A-->>S: 200 tracks=[] 및 안내 메시지
+                    S-->>F: 추천 결과 없음 반환
+                    F-->>U: 추천 결과 없음 안내
+                else iTunes 조회 성공
+                    M-->>W: 실제 곡 정보와 미리듣기 URL
+                    W->>W: 중복 제거 및 필수 필드 검증
+                    W->>W: 추천 결과 최대 5개 적용
+                    W-->>A: 최종 추천 결과
+                    A-->>S: 200 tracks 반환
+                    S-->>F: 추천 결과 반환
+                    F-->>U: 격자에 앨범 커버 등록
+                    F-->>U: 추천곡 카드 표시
                 end
-
-                A->>A: 중복 제거 및 응답 정제
-                A-->>S: 음악 추천 결과
-                S-->>F: 추천 결과 반환
-                F-->>U: 격자에 앨범 커버 등록 및 추천곡 표시
             end
         end
     end
