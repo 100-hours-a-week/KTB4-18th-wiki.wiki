@@ -210,7 +210,7 @@ sequenceDiagram
         alt VLM 호출 실패
             V-->>W: 분석 오류
             W-->>A: 모델 제공자 오류
-            A-->>S: 503 VLM_UNAVAILABLE
+            A-->>S: 503 MODEL_UNAVAILABLE
             S-->>F: 추천 일시 중단 안내
             F-->>U: 잠시 후 다시 시도 안내
         else 추천에 적합하지 않은 사진
@@ -306,7 +306,7 @@ sequenceDiagram
     F->>F: 현재 격자의 앨범 커버 보유 여부 확인
 
     alt 이미 앨범 커버가 있는 격자
-        F-->>U: 추천 요청 없이 기존 커버 표시
+        F-->>U: 추천 요청 하지 않음
     else 앨범 커버가 없는 새로운 격자
         F->>S: 현재 좌표로 위치 추천 요청
         S->>S: 사용자 인증 및 요청 확인
@@ -368,7 +368,6 @@ sequenceDiagram
                     W-->>A: 최종 추천 결과
                     A-->>S: 200 tracks 반환
                     S-->>F: 추천 결과 반환
-                    F-->>U: 격자에 앨범 커버 등록
                     F-->>U: 추천곡 카드 표시
                 end
             end
