@@ -442,13 +442,13 @@ sequenceDiagram
 
 ## API 계약 한눈에 보기
 
-| 제품 범위 | Method | Endpoint | 역할 | 필수 요청값 | 선택 요청값 | 성공 응답 |
-|---|---|---|---|---|---|---|
-| V1~V3 | `GET` | `/health` | AI 서버의 기본 실행 상태 확인 | 없음 | 없음 | `status` |
-| V1 | `POST` | `/v1/chat/messages` | 사용자가 확정한 텍스트를 기반으로 음악 추천 | `thread_id`, `request_id`, `message` | `user_context` | `message`, `tracks` |
-| V1 | `POST` | `/v1/transcriptions` | 음성을 수정 가능한 텍스트 초안으로 변환 | `audio_base64`, `mime_type` | 없음 | `transcript` |
-| V2 | `POST` | `/v1/chat/images` | 풍경 사진을 분석하여 음악 추천 | `thread_id`, `request_id`, `image_base64`, `mime_type` | `user_context` | `message`, `tracks` |
-| V3 | `POST` | `/v1/location/recommendations` | 위치·날씨·주변 장소를 기반으로 음악 추천 | `latitude`, `longitude` | `user_context` | `message`, `tracks` |
+| 제품 범위 | API | 역할 | 필수 요청값 | 선택 요청값 | 성공 응답 |
+|---|---|---|---|---|---|
+| V1~V3 | `GET /health` | AI 서버 실행 상태 확인 | 없음 | 없음 | `status` |
+| V1 | `POST /v1/chat/messages` | 확정 텍스트 기반 음악 추천 | `thread_id`<br>`request_id`<br>`message` | `user_context` | `message`<br>`tracks` |
+| V1 | `POST /v1/transcriptions` | 음성을 수정 가능한 텍스트 초안으로 변환 | `audio_base64`<br>`mime_type` | 없음 | `transcript` |
+| V2 | `POST /v1/chat/images` | 풍경 사진 기반 음악 추천 | `thread_id`<br>`request_id`<br>`image_base64`<br>`mime_type` | `user_context` | `message`<br>`tracks` |
+| V3 | `POST /v1/location/recommendations` | 위치·날씨·주변 장소 기반 음악 추천 | `latitude`<br>`longitude` | `user_context` | `message`<br>`tracks` |
 
 `V1~V3`은 서비스 기능의 출시 범위이고, 엔드포인트의 `/v1`은 API 계약 버전이다. 따라서 제품 V2와 V3에서 기능이 추가되더라도 각 기능의 첫 번째 API 명세는 `/v1`으로 시작한다.
 
