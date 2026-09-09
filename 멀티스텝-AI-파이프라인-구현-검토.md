@@ -4,7 +4,7 @@
 
 V1은 선형 흐름이지만 V2의 사진 검증과 V3의 위치 컨텍스트가 같은 추천 단계 앞에 추가될 계획이므로 처음부터 실행 상태와 단계 경계를 고정한다. 이후 버전에서는 기존 추천 그래프를 다시 작성하지 않고 입력별 전처리와 조건 분기만 확장할 수 있다. LangGraph에는 흐름과 상태 전달만 두고, 모델·검색·외부 API 처리는 독립된 `async` 함수와 Provider Adapter가 담당한다.
 
-LangGraph가 런타임 타입 검증이나 장애 복구를 자동으로 제공하는 것은 아니다. Pydantic 검증, 예외 변환과 재시도 정책은 각 경계에서 별도로 구현한다. 영속 checkpointer는 요청 중단 후 재개 요구가 확인될 때 추가한다. LangChain은 모델 공급자를 반복 교체하는 과정에서 공통 호출 추상화가 실제 코드를 줄일 때만 도입한다.
+LangGraph가 런타임 타입 검증이나 장애 복구를 자동으로 제공하는 것은 아니다. Pydantic 검증, 예외 변환과 재시도 정책은 각 경계에서 별도로 구현한다. ((영속 checkpointer는 요청 중단 후 재개 요구가 확인될 때 추가한다. LangChain은 모델 공급자를 반복 교체하는 과정에서 공통 호출 추상화가 실제 코드를 줄일 때만 도입한다.))
 
 ---
 
@@ -47,7 +47,7 @@ Spring Backend가 V1 추천 API에 전달하는 핵심 입력은 `message: strin
 |---|---|---|---|
 | 텍스트 | V1 | 메시지 검증 → 공통 추천 그래프 | 전송 버튼 |
 | 음성 | V1 | 오디오 검증 → STT → 전사문 표시 → 공통 추천 그래프 | 전사문 수정·전송 |
-| 사진 | V2 | 이미지 검증 → 풍경 분석 → 공통 추천 그래프 | 촬영 결과 확인 |
+| 사진 | V2 | 이미지 검증 → 풍경 분석 → 공통 추천 그래프 | 카메라 권한 허용, 촬영 결과 확인 |
 | 위치 | V3 | 좌표 검증 → 날씨·장소 조회 → 공통 추천 그래프 | 위치 권한 허용 |
 
 음성 전사 결과는 잘못 인식될 수 있으므로 바로 추천에 사용하지 않는다. 사용자가 전사문을 확인하고 전송한 이후에만 추천 파이프라인을 실행한다.
@@ -61,7 +61,7 @@ Spring Backend가 V1 추천 API에 전달하는 핵심 입력은 `message: strin
 | FastAPI Router·Pydantic | V1 사용 | 요청·응답 계약을 검증하고 HTTP 경계를 유지 |
 | ((LangGraph)) | ((V1 사용)) | ((네 추천 단계의 상태와 실행 순서를 고정하고 V2·V3 입력 분기 확장)) |
 | ((LangChain)) | ((조건부)) | ((다중 LLM 호출 추상화가 필요할 때 검토. LangGraph 실행에 필수는 아님)) |
-| ((Candidate Provider)) | (V1 사용)) | ((기본 후보 생성과 선택적 RAG를 같은 내부 계약으로 연결)) |
+| ((Candidate Provider)) | ((V1 사용)) | ((기본 후보 생성과 선택적 RAG를 같은 내부 계약으로 연결)) |
 | Model Provider | V1 사용 | 추천 조건·순위·이유 생성과 공급자별 호출 형식 분리 |
 | Music Provider | V1 사용 | iTunes 검색·lookup 결과를 내부 곡 형식으로 정규화 |
 | STT·VLM·Context Provider | 버전별 사용 | 음성 전사, V2 사진 분석, V3 날씨·장소 조회를 추천 그래프와 분리 |
@@ -82,18 +82,18 @@ V1의 그래프 상태는 추천에 필요한 값만 전달한다.
     "mood": ["warm", "calm"],
     "genres": ["ballad", "indie"]
   },
-  "track_candidates": [],
-  "verified_tracks": []
+  (("track_candidates": [],))
+  (("verified_tracks": []))
 }
 ```
 
-V2·V3에서는 `message` 계약을 억지로 확장하지 않고, 전처리 결과인 `scene` 또는 `place_context`를 상태에 추가한다. 정확한 좌표나 원본 이미지는 추천 생성 모델에 그대로 전달하지 않는다.
+V2·V3에서는 `message` 계약을 억지로 확장하지 않고, 전처리 결과인 `scene` 또는 `place_context`를 상태에 추가할 수 있도록 고려한다. 정확한 좌표나 원본 이미지는 추천 생성 모델에 그대로 전달하지 않는다.
 
 `track_candidates`는 모델 또는 선택적 RAG가 확보한 후보이고, `verified_tracks`는 iTunes에서 실제 곡과 `preview_url`을 확인한 결과다. TypedDict와 같은 상태 타입 선언은 데이터 구조를 설명할 뿐 런타임 검증을 대신하지 않으므로, 외부 입력·모델 출력·최종 응답은 별도로 검증한다.
 
 ---
 
-## 구현 구조
+## ((구현 구조))
 
 ```python
 from typing import NotRequired, TypedDict
@@ -186,8 +186,8 @@ async def transcribe(audio: AudioInput) -> TranscriptionResponse:
 | STT·VLM 실패 | `503`, `code=SERVICE_UNAVAILABLE`, `details.reason=TRANSCRIPTION_SERVICE_UNAVAILABLE` 또는 `MODEL_UNAVAILABLE`로 변환 |
 | 음악 검색 결과 없음 | `200`, 빈 `tracks`와 재입력 안내 반환 |
 | iTunes 장애 | `503`, `code=SERVICE_UNAVAILABLE`, `details.reason=MUSIC_CATALOG_UNAVAILABLE` 반환 |
-| 위치 컨텍스트 부분 실패 | 확보한 소스로 계속하고 `degraded_sources`에 기록. 모두 실패할 때만 `503`, `code=SERVICE_UNAVAILABLE`, `details.reason=LOCATION_CONTEXT_UNAVAILABLE` 반환 |
-| 추천 결과 형식 오류 | 내부 검증 후 1회로 제한한 재생성. 계속 실패하면 `503`, `code=SERVICE_UNAVAILABLE`, `details.reason=MODEL_UNAVAILABLE` 반환. 정상적인 빈 결과로 숨기지 않음 |
+| ((위치 컨텍스트 부분 실패)) | ((확보한 소스로 계속하고 `degraded_sources`에 기록. 모두 실패할 때만 `503`, `code=SERVICE_UNAVAILABLE`, `details.reason=LOCATION_CONTEXT_UNAVAILABLE` 반환)) |
+| ((추천 결과 형식 오류)) | ((내부 검증 후 1회로 제한한 재생성. 계속 실패하면 `503`, `code=SERVICE_UNAVAILABLE`, `details.reason=MODEL_UNAVAILABLE` 반환. 정상적인 빈 결과로 숨기지 않음)) |
 
 무조건적인 재시도는 응답 시간과 외부 API 비용을 증가시킨다. 일시적인 네트워크 오류에만 제한적으로 적용하고, 입력 오류나 검색 결과 없음에는 재시도하지 않는다.
 
