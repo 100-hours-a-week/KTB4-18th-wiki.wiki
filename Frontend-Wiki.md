@@ -164,13 +164,13 @@ HOTFIX | 운영 환경의 긴급 버그 수정
 
 ## PR 컨벤션
 <p>PR 제목은 아래 형식을 사용합니다.</p>
-<pre><code>태그 - 작업 내용<code><pre>
+<pre><code>태그 - 작업 내용</code></pre>
 <p>예시:</p>
 <pre><code>
 Feature - 메인 페이지 UI 구현
 Fix - 로그인 토큰 만료 오류 수정
 Design - 주문 상세 페이지 반응형 스타일 적용
-<code><pre>
+</code></pre>
 
 <br />
 
