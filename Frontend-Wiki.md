@@ -133,7 +133,7 @@ dev | 기능 개발 내용을 통합하고 테스트하는 브랜치입니다.
 
 <p>커밋 메시지는 type: 제목 (#이슈번호) 형식을 따릅니다.</p>
 
-<pre><code>feat: 메인 페이지 UI 구현 (#12)<pre><code>
+<pre><code>feat: 메인 페이지 UI 구현 (#12)<code><pre>
 
 <br />
 
