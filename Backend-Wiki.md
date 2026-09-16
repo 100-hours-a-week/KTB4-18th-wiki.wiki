@@ -26,7 +26,7 @@
 <h2>컨벤션 룰</h2>
 <h3>1. 코드 스타일 가이드</h3>
 <blockquote>
-<p>Frontend는 Prettier + ESLint를 사용하며, Backend는 IntelliJ formatter와 Checkstyle 설정을 사용합니다.</p>
+<p>Backend는 IntelliJ formatter와 Checkstyle 설정을 사용합니다.</p>
 </blockquote>
 <h4>1. EditorConfig 설정</h4>
 
