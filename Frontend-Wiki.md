@@ -24,81 +24,52 @@
 
 <br />
 
-## 컨벤션 룰
-### 코드 컨벤션 (Prettier & ESLint)
-**네이밍 규칙**
-| 항목 | 케이스 규칙 |
-|-----|----------|
-| 폴더명, 파일명, 변수 및 함수명, 서버 응답 데이터 | camelCase |
-| 컴포넌트명 | PascalCase |
+<h2>컨벤션 룰</h2>
+<h3>코드 컨벤션 (Prettier &amp; ESLint)</h3>
+<p><strong>네이밍 규칙</strong></p>
 
-**Prettier**
-| 옵션 | 값 | 설명 |
-|-----|---|-----|
-| trailingComma |  |  |
-| tabWidth |  |  |
-| semi |  |  |
-| singleQuote |	 |  |
-| bracketSpacing |  |  |
-| jsxBracketSameLine |  |  |
-| printWidth |  |  |
+항목 | 케이스 규칙
+-- | --
+폴더명, 일반 파일명, 변수 및 함수명, 서버 응답 데이터 | camelCase
+React 컴포넌트명 및 컴포넌트 파일명 | PascalCase
+React Hook | use + PascalCase
+Interface / Type | PascalCase
+Props 타입 | 컴포넌트명 + Props
+Boolean 변수 | is, has, should 접두사
+상수 | UPPER_SNAKE_CASE
+환경 변수 | VITE_ + UPPER_SNAKE_CASE
 
-**ESLint**
-| 항목 | 설정 내용 |
-|-----|--------|
-| 기본 설정 |  |
-| TypeScript 설정 |  |
-| 글로벌 환경 |  |
-| 무시 폴더 |  |
-| 플러그인 |  |
-| 커스텀 룰 |  |
 
-### 깃 브랜치 전략
-**기본 브랜치**
-| 브랜치 | 설명 |
-|------|-----|
-| main |  |
-| dev |  |
+<p>PR 본문에는 다음 내용을 포함합니다.</p>
+<pre><code>## 작업 내용 / 이슈
+- 관련 이슈: Closes #
+- 작업 목적:
 
-**작업 브랜치 네이밍 규칙**
-| 브랜치 타입 | 네이밍 패턴 |
-|----------|----------|
-| 기능 추가 | feature/#이슈번호 |
-| 버그 수정 | bug/#이슈번호 |
-| 리팩토링 | refactor/#이슈번호 |
+## 변경 요약
+- 변경 전:
+- 변경 후:
 
-### 커밋 메세지
-| 커밋 유형 | 설명 |
-| --- | --- |
-| feat |  |
-| fix |  |
-| docs |  |
-| style |  |
-| refactor |  |
-| test |  |
-| chore |  |
-| design |  |
-| comment |  |
-| rename |  |
-| remove |  |
-| BREAKING CHANGE |  |
-| HOTFIX |  |
+## 테스트 방법
+- 실행 명령어:
+- 테스트 결과:
 
-### PR 컨벤션
-예시: Feature - 메인 페이지 UI 구현
-| 태그 | 의미 | 설명 |
-| --- | --- | --- |
-| 코드 구조 개선 | |  |
-| 성능 개선 | |  |
-| 코드/파일 제거 | |  |
-| 버그 수정 | |  |
-| 긴급 수정 | |  |
-| 기능 추가 | |  |
-| UI/스타일 수정 | |  |
-| 변경 사항 되돌리기 | |  |
-| 브랜치 병합 | |  |
-| 주석 추가/수정 | |  |
-| DB 관련 변경 | |  |
+## 스크린샷 또는 데모
+&gt; UI 또는 사용자 흐름 변경 시 첨부합니다.
+&gt; 변경이 없으면 `해당 없음`으로 작성합니다.
+
+## 체크리스트
+- [ ] 하나의 목적에 집중된 PR입니다.
+- [ ] 린트 및 빌드 검사를 완료했습니다.
+- [ ] 필요한 테스트를 추가·수정했습니다.
+- [ ] UI 변경 시 스크린샷 또는 데모를 첨부했습니다.
+- [ ] 민감 정보, 디버그 코드, 불필요한 파일을 제거했습니다.
+</code></pre>
+<ul>
+<li>PR은 최소 1명 이상의 Approve 후 병합합니다.</li>
+<li><code>main</code>, <code>dev</code> 브랜치에는 직접 push하지 않습니다.</li>
+<li>병합 전 <code>npm run lint</code>, <code>npm run build</code>를 실행합니다.</li>
+</ul>
+<!-- notionvc: c39e5387-843f-49bc-8013-e7c9a288201e -->
 
 <br />
 
