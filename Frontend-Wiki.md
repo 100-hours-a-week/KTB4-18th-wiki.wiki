@@ -28,6 +28,8 @@
 <h3>코드 컨벤션 (Prettier &amp; ESLint)</h3>
 <p><strong>네이밍 규칙</strong></p>
 
+<br />
+
 항목 | 케이스 규칙
 -- | --
 폴더명, 일반 파일명, 변수 및 함수명, 서버 응답 데이터 | camelCase
@@ -39,6 +41,7 @@ Boolean 변수 | is, has, should 접두사
 상수 | UPPER_SNAKE_CASE
 환경 변수 | VITE_ + UPPER_SNAKE_CASE
 
+<br />
 
 ### 코드 컨벤션 (Prettier & ESLint)
 
@@ -52,6 +55,8 @@ singleQuote | true | 문자열에 작은따옴표를 사용합니다.
 bracketSpacing | true | 객체 중괄호 내부에 공백을 둡니다.
 jsxBracketSameLine | false | JSX 닫는 꺾쇠괄호를 다음 줄에 배치합니다.
 printWidth | 100 | 한 줄 최대 길이는 100자로 제한합니다.
+
+<br />
 
 예시:
 <pre><code>
@@ -78,6 +83,7 @@ const isLoading = true;
 const getUserData = async () => {};
 </code></pre>
 
+<br />
 
 **Prettier**
 
@@ -91,10 +97,7 @@ bracketSpacing | true | 객체 중괄호 내부에 공백을 둡니다.
 jsxBracketSameLine | false | JSX 닫는 꺾쇠괄호를 다음 줄에 배치합니다.
 printWidth | 100 | 한 줄 최대 길이는 100자로 제한합니다.
 
-
-
-
-
+<br />
 
 <p>PR 본문에는 다음 내용을 포함합니다.</p>
 <pre><code>## 작업 내용 / 이슈
