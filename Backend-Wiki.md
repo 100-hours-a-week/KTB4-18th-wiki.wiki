@@ -42,6 +42,24 @@ insert_final_newline | true | 모든 파일 마지막에는 개행을 추가합�
 trim_trailing_whitespace | true | 줄 끝의 불필요한 공백을 제거합니다.
 max_line_length | 120 | 한 줄 최대 길이는 120자입니다.
 
+<p>추가 네이밍 규칙입니다.</p>
+
+대상 | 규칙 | 예시
+-- | -- | --
+프로젝트/모듈명 | kebab-case | meomuneum-backend
+Gradle Group | 역도메인 형식 | com.muse
+Artifact | kebab-case | meomuneum-api
+Java 클래스 | 명사형 PascalCase | MemberController
+구현 클래스 | Impl 접미사 | MemberServiceImpl
+DTO | Request, Response 접미사 | MemberCreateRequest
+Entity | 단수형 명사 PascalCase | Member, OrderItem
+메서드/변수 | camelCase | findUserById, createdAt
+설정 속성 | kebab-case | spring.datasource.url
+DB 테이블/컬럼 | snake_case | order_items, created_at
+REST API 경로 | 복수형 명사 kebab-case | /api/v1/order-items
+
+
+<!-- notionvc: 2c0fa5cf-8067-4137-9fd8-ad6c8b64f624 -->
 
 <h4>커밋 메시지 형식</h4>
 <pre><code>type: 제목 (#이슈번호)
