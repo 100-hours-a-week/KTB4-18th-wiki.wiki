@@ -173,7 +173,7 @@ cd backend
 <p>이 컨벤션을 준수하여 코드 품질을 유지하고 원활한 협업을 진행합니다.</p>
 <hr>
 <p><a href="https://app.notion.com/p/3dd20cf707ec808685edd50675ec1afe?pvs=21">컨벤션 정의(이전 버전)</a></p>
-<!-- notionvc: 8b8fdd18-40c7-4221-933e-52cc42324cb2 -->## 컨벤션 룰
+<!-- notionvc: fef9efdf-93cc-4ea8-92fe-52fd3c2ea9d8 -->## 컨벤션 룰
 
 - 프론트엔드
     
@@ -451,7 +451,6 @@ cd backend
 
 이 컨벤션을 준수하여 코드 품질을 유지하고 원활한 협업을 진행합니다.
 
-<br />
 
 ## 트러블 슈팅
 - [1. 트러블 슈팅 제목](링크)
