@@ -28,8 +28,6 @@
 <h3>코드 컨벤션 (Prettier &amp; ESLint)</h3>
 <p><strong>네이밍 규칙</strong></p>
 
-<br />
-
 항목 | 케이스 규칙
 -- | --
 폴더명, 일반 파일명, 변수 및 함수명, 서버 응답 데이터 | camelCase
