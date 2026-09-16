@@ -40,6 +40,62 @@ Boolean 변수 | is, has, should 접두사
 환경 변수 | VITE_ + UPPER_SNAKE_CASE
 
 
+### 코드 컨벤션 (Prettier & ESLint)
+
+**네이밍 규칙**
+옵션 | 값 | 설명
+-- | -- | --
+trailingComma | all | 마지막 요소 뒤에 쉼표를 추가합니다.
+tabWidth | 2 | 들여쓰기는 공백 2칸을 사용합니다.
+semi | true | 문장 끝에 세미콜론을 사용합니다.
+singleQuote | true | 문자열에 작은따옴표를 사용합니다.
+bracketSpacing | true | 객체 중괄호 내부에 공백을 둡니다.
+jsxBracketSameLine | false | JSX 닫는 꺾쇠괄호를 다음 줄에 배치합니다.
+printWidth | 100 | 한 줄 최대 길이는 100자로 제한합니다.
+
+예시:
+<pre><code>
+components/
+├── common/
+│   └── Button.tsx
+features/
+└── orderHistory/
+    ├── OrderList.tsx
+    ├── orderApi.ts
+    ├── orderTypes.ts
+    └── useOrderList.ts
+</code></pre>
+
+<pre><code>
+interface UserProfileProps {
+  userId: number;
+  onClick: () => void;
+}
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+const isLoading = true;
+const getUserData = async () => {};
+</code></pre>
+
+
+**Prettier**
+
+옵션 | 값 | 설명
+-- | -- | --
+trailingComma | all | 마지막 요소 뒤에 쉼표를 추가합니다.
+tabWidth | 2 | 들여쓰기는 공백 2칸을 사용합니다.
+semi | true | 문장 끝에 세미콜론을 사용합니다.
+singleQuote | true | 문자열에 작은따옴표를 사용합니다.
+bracketSpacing | true | 객체 중괄호 내부에 공백을 둡니다.
+jsxBracketSameLine | false | JSX 닫는 꺾쇠괄호를 다음 줄에 배치합니다.
+printWidth | 100 | 한 줄 최대 길이는 100자로 제한합니다.
+
+
+
+
+
+
 <p>PR 본문에는 다음 내용을 포함합니다.</p>
 <pre><code>## 작업 내용 / 이슈
 - 관련 이슈: Closes #
