@@ -22,7 +22,7 @@
 
 ## **2. V1 아키텍처 개요**
 
-<img width="700" alt="스크린샷 2026-09-03 21 13 40" src="https://github.com/user-attachments/assets/bdaed4e4-2d71-40c1-8b58-12529fa96806" />
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/5f295564-df84-439c-9754-c73c78754745" />
 
 
 <br>
